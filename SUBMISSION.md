@@ -12,22 +12,16 @@ I mapped similar labels to categories. And the 'other' column was at 50%, which 
 I tightened the mapping rules, added more specific patterns, validated across the full call set (not just spot-checking). Eventually 'other' came down to 13.4%, which felt more useful as more data was considered in this case.
 
 **Why These Choices Mattered**
-
 * **Call-level counts** keptt me from overcounting. If a label shows up three times in one API call, that's one signal, not three. It gave the actual diversity of what was seen.
-
 * **The second pass** wasn't actually perfect. It was because the first pass left too much signal on the table. My heuristics were too loose, so I tightened them, so that I could aggregate more stuff.
-
 * **Separating opportunity from artifact** mattered because infrastructure noise looks a lot like real use cases. A user might mention something once because it's a pain point, and once just because they're describing how the system works. Those are different things.
 
 **What I Actually Focused On**
-
 * Non-safety use cases
-* Patterns that repeated across multiple calls
-* Ignored anything that only showed up once or twice
-* The goal was finding signal that looked real, not rare mentions
+* Patterns repeating across multiple calls
+* Ignoring anything that only showed up once or twice
+* Finding signal that looked real, not rare mentions
 
 **What's Still Uncertain**
-
-* The theme mapping was heuristic. There's probably semantic nuance in those 659 original labels that I crushed with my bucketing. About 13% still lands in "other", which means either my categories don't capture reality or the data really is that messy.
-
+* About 13% lands in "other" even after the second pass, which means either we need more data to capture enough reality or the data is too messy.
 * Frequency doesn't equal business value. A label in 20 calls might be noise. One in two calls might be a crucial user need.
