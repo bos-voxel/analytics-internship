@@ -44,6 +44,7 @@ Similar types of use cases appear in both safety and non-safety categories, such
 - monitoring  
 - analytics  
 - action tracking  
+
 For example, similar concepts such as tracking actions or monitoring activity appear under both safety and non-safety labels with slightly different wording, indicating inconsistency in classification.
 
 This suggests the model does not clearly distinguish between safety and non-safety.
