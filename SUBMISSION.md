@@ -3,6 +3,8 @@
 ## 1. Executive Summary
 *I reviewed these 99 meeting transcripts, from which I found the opportunities for high-value computer vision use. Our current model still has problems with data redundancy and loss. In this report, I included three opportunities for growth and how to improve accordingly.*
 
+*My Approach: I used Python and Pandas (`analysis.ipynb`) to flatten the JSON transcripts, filter for non-safety operational keywords, and review the dataset for missing and duplicated data.*
+
 ## 2. Top 3 Non-Safety Product Opportunities
 *The following three opportunities have the strongest "signal" with specific customer pain points.*
 
