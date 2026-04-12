@@ -4,6 +4,7 @@ Load anonymized Voxel call extractions, build a long-table dataset, assign theme
 flag extraction-quality issues, compute row-level trust heuristics, and write CSV
 summaries + figures to outputs/.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -82,7 +83,8 @@ def load_records() -> pd.DataFrame:
                         "all_quotes_norm": " || ".join(q_norms),
                         "text_blob": text_blob,
                         "voxel_evidence_share": (
-                            sum(1 for sp in speakers if speaker_is_voxel(sp)) / len(speakers)
+                            sum(1 for sp in speakers if speaker_is_voxel(sp))
+                            / len(speakers)
                             if speakers
                             else None
                         ),
@@ -382,20 +384,28 @@ def add_quality_flags(df: pd.DataFrame) -> pd.DataFrame:
     df["theme"] = df["text_blob"].map(assign_theme)
 
     df["flag_no_evidence"] = df["evidence_count"] == 0
-    df["flag_single_short_quote"] = df["all_quotes_norm"].map(is_short_substantive_evidence)
+    df["flag_single_short_quote"] = df["all_quotes_norm"].map(
+        is_short_substantive_evidence
+    )
     df["flag_voxel_only_evidence"] = df["voxel_evidence_share"].fillna(0) >= 1.0
-    df["flag_hedged_quote"] = df["evidence_text"].str.lower().str.contains(
-        r"\b(?:maybe|i think|not sure|sort of|kind of|might be|could be)\b",
-        regex=True,
-        na=False,
+    df["flag_hedged_quote"] = (
+        df["evidence_text"]
+        .str.lower()
+        .str.contains(
+            r"\b(?:maybe|i think|not sure|sort of|kind of|might be|could be)\b",
+            regex=True,
+            na=False,
+        )
     )
 
     dup_calls = cross_bucket_quote_duplicates(df).set_index("call_id")
-    df["call_has_cross_bucket_quote_dup"] = df["call_id"].map(
-        dup_calls["has_cross_bucket_dup"]
-    ).fillna(False)
+    df["call_has_cross_bucket_quote_dup"] = (
+        df["call_id"].map(dup_calls["has_cross_bucket_dup"]).fillna(False)
+    )
     label_dups = same_call_label_dup_across_buckets(df)
-    df["call_has_duplicate_label_across_buckets"] = df["call_id"].map(label_dups).fillna(False)
+    df["call_has_duplicate_label_across_buckets"] = (
+        df["call_id"].map(label_dups).fillna(False)
+    )
 
     df["flag_same_label_both_buckets_this_call"] = False
     for _call_id, g in df.groupby("call_id"):
@@ -459,7 +469,9 @@ def export_theme_tfidf_audit(df: pd.DataFrame, top_n: int = 12) -> None:
     if ns.empty:
         return
     docs = (
-        ns["label"].fillna("").str.lower() + " " + ns["description"].fillna("").str.lower()
+        ns["label"].fillna("").str.lower()
+        + " "
+        + ns["description"].fillna("").str.lower()
     ).tolist()
     vectorizer = TfidfVectorizer(
         max_features=800,
@@ -507,7 +519,9 @@ def all_calls_coverage(df: pd.DataFrame) -> pd.DataFrame:
                     df.loc[(df["call_id"] == cid) & (df["bucket"] == "safety")].shape[0]
                 ),
                 "nonsafety_n": int(
-                    df.loc[(df["call_id"] == cid) & (df["bucket"] == "nonsafety")].shape[0]
+                    df.loc[
+                        (df["call_id"] == cid) & (df["bucket"] == "nonsafety")
+                    ].shape[0]
                 ),
             }
         )
@@ -515,7 +529,9 @@ def all_calls_coverage(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Build long-table CSVs and figures from call JSON.")
+    p = argparse.ArgumentParser(
+        description="Build long-table CSVs and figures from call JSON."
+    )
     p.add_argument(
         "--list-dup-calls",
         type=int,
@@ -552,10 +568,10 @@ def main(argv: list[str] | None = None) -> None:
     theme_counts = ns["theme"].value_counts()
     theme_counts.to_csv(OUT / "nonsafety_theme_counts.csv", header=["count"])
 
-    theme_calls = (
-        ns.groupby("theme")["call_id"].nunique().sort_values(ascending=False)
+    theme_calls = ns.groupby("theme")["call_id"].nunique().sort_values(ascending=False)
+    theme_calls.to_csv(
+        OUT / "nonsafety_theme_distinct_calls.csv", header=["distinct_calls"]
     )
-    theme_calls.to_csv(OUT / "nonsafety_theme_distinct_calls.csv", header=["distinct_calls"])
 
     export_theme_tfidf_audit(df)
 
@@ -565,11 +581,15 @@ def main(argv: list[str] | None = None) -> None:
         "single_short_quote_under_35chars": df["flag_single_short_quote"].mean(),
         "voxel_only_evidence": df["flag_voxel_only_evidence"].mean(),
         "hedged_quote": df["flag_hedged_quote"].mean(),
-        "same_label_both_buckets_this_row": df["flag_same_label_both_buckets_this_call"].mean(),
+        "same_label_both_buckets_this_row": df[
+            "flag_same_label_both_buckets_this_call"
+        ].mean(),
     }
     pd.Series(flags).to_csv(OUT / "quality_flag_rates.csv", header=["rate"])
 
-    call_dup_rate = df.groupby("call_id")["call_has_cross_bucket_quote_dup"].first().mean()
+    call_dup_rate = (
+        df.groupby("call_id")["call_has_cross_bucket_quote_dup"].first().mean()
+    )
     call_label_dup_rate = (
         df.groupby("call_id")["call_has_duplicate_label_across_buckets"].first().mean()
     )
@@ -598,7 +618,9 @@ def main(argv: list[str] | None = None) -> None:
     pd.DataFrame(trust_rows).to_csv(OUT / "trust_score_summary.csv", index=False)
 
     # Figures for memo
-    plot_bar(theme_counts, "Nonsafety use cases by theme", "fig_nonsafety_theme_counts.png")
+    plot_bar(
+        theme_counts, "Nonsafety use cases by theme", "fig_nonsafety_theme_counts.png"
+    )
     plot_bar(
         df.groupby("call_id").size().value_counts().sort_index(),
         "Distribution: total extracted use cases per call",
@@ -613,7 +635,14 @@ def main(argv: list[str] | None = None) -> None:
 
     # Console summary for quick sanity check
     n_disk = len(list(DATA_DIR.glob("*.json")))
-    print("json_files", n_disk, "calls_with_rows", df["call_id"].nunique(), "rows", len(df))
+    print(
+        "json_files",
+        n_disk,
+        "calls_with_rows",
+        df["call_id"].nunique(),
+        "rows",
+        len(df),
+    )
     print("nonsafety themes (distinct calls):\n", theme_calls.head(12))
 
     if args.list_dup_calls is not None:

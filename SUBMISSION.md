@@ -41,7 +41,9 @@ Matplotlib uses repo-local `.mplconfig/` (see top of `analyze_calls.py`).
 - `voxel_evidence_share` is `None` when there are zero evidence entries; the trust heuristic then scores buyer voice at zero for that row.
 - Personal “ambiguous problem” narrative for the role belongs in the **application email**, not a long essay here (README submit list stays lean).
 
-**What bugs me about this data (honest reservation):** The **short-quote** flag (`flag_single_short_quote`: substantive non-empty quotes joined under 35 characters) fires on **under 0.2%** of rows in this run (`outputs/quality_flag_rates.csv`). That threshold is arbitrary; it barely moves the memo because the slice is almost empty. If the rate were high, I would treat many labels as **under-evidenced** and refuse to rank themes tightly. Here the bigger honesty problem is **Voxel-only evidence** and **cross-bucket quote reuse**, not ultra-short quotes.
+**Bias I am trying not to ignore:** Any ranking of “what customers want” from this table is **confounded** by who spoke (internal vs buyer) and by quotes that appear in more than one bucket. I state priorities in the memo as **inference from messy observational text**, not as a randomized experiment.
+
+**What bugs me about this data (honest reservation):** The **short-quote** flag (`flag_single_short_quote`: substantive non-empty quotes joined under 35 characters) fires on **under 0.2%** of rows in this run (`outputs/quality_flag_rates.csv`). The 35-character cutoff is arbitrary; it barely affects the memo because the flagged slice is tiny. If that rate were high, I would treat many labels as **under-evidenced** and avoid tight theme rankings. Here the bigger concern is still **Voxel-only evidence** and **cross-bucket quote reuse**, not ultra-short quotes.
 
 ---
 
@@ -59,9 +61,10 @@ Sum is capped at 1.0. Written to `outputs/use_cases_long.csv`; `outputs/trust_sc
 
 ## Trade-offs and what I ignored
 
-- **Regex + ordered rules vs a model:** This was a **2–3 hour** scope call. A fine-tuned classifier or embedding clusterer would need labels, eval harness, and error analysis time I did not have. Rules are ugly; they are also **reviewable** in a PR and pair with the TF-IDF CSV for “does this bucket speak one language?”
-- **Anomalies I did not chase:** Single-call themes, one-off privacy or regulatory hits, and odd retail/dock keyword collisions. Chasing them would have turned the memo into a case-law digest and away from **repeatable GTM**. I logged the peripheral bucket instead of pretending every row deserved equal weight.
-- **Trust score weights:** The coefficients are a **deliberate stub** for sorting examples, not fit to data. Changing them shifts row ordering, not the headline quality rates; I kept the memo tied to **flags and call-level dup stats** for that reason.
+- **Why I did not reach for clustering or a few-shot LLM first:** It is tempting to throw an embedding clusterer or a few-shot judge at this, but with **roughly half** of calls showing cross-bucket quote contamination and a **large** voxel-only evidence share, an unsupervised model risks **latching onto internal sales and CS language** and returning **confident-looking** groups that mostly reflect **our** pitch, not stable buyer demand. Explicit rules are a **humbling** baseline: they are wrong in obvious places, but you can **read** the failure modes in a PR and pair them with the TF-IDF audit CSV. A learned model would need **labeled** examples and an eval harness before I would trust its rankings for roadmap work—time I did not have inside the take-home window.
+- **Time box:** This was a **2–3 hour** pass. Rules are easy to audit in review; a classifier would need labels and metrics I did not build here.
+- **Anomalies I deprioritized:** Single-call themes, one-off privacy or regulatory hits, and odd retail/dock keyword collisions. I parked retail-adjacent language in a peripheral bucket so the memo could stay focused on patterns that repeat **across many calls** in this slice.
+- **Trust score weights:** The coefficients are a **deliberate stub** for sorting examples, not fit to data. The memo leans on **flags and call-level dup stats** for the main cautionary story, not on fine differences in `trust_score`.
 - **If this were ~10 weeks:** Curate a few hundred labeled rows with PM alignment; train or prompt a small model (or few-shot LLM judge) to assign themes; report precision/recall or macro-F1 against that gold set; iterate rules or fine-tune from error analysis. Same gold set could score bucket exclusivity and quote reuse against transcript snippets.
 
 ---
