@@ -19,7 +19,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 DATA_DIR = ROOT / "safety-nonsafety"
 OUT = ROOT / "outputs"
@@ -35,8 +37,12 @@ def norm_quote(q: str) -> str:
 
 
 def speaker_is_voxel(speaker: str) -> bool:
+    """
+    Internal reps in this dataset use @voxelai.com (see evidence[].speaker).
+    Match the email domain, not a loose substring on 'voxel' in free text.
+    """
     s = (speaker or "").lower()
-    return "voxel" in s or "@voxel" in s
+    return "voxelai.com" in s or "@voxelai" in s
 
 
 def load_records() -> pd.DataFrame:
@@ -86,7 +92,7 @@ def load_records() -> pd.DataFrame:
 def assign_theme(text_blob: str) -> str:
     """Single theme per row; first matching rule wins (specific before broad)."""
     t = text_blob.lower()
-    # Outliers / clearly non-warehouse
+    # Peripheral commerce / customs / non-core industrial (no brand names)
     if any(
         k in t
         for k in [
@@ -96,13 +102,14 @@ def assign_theme(text_blob: str) -> str:
             "merchandising",
             "end-cap",
             "fabric cutting",
-            "chipotle",
+            "grocery",
+            "restaurant",
             "food hygiene",
             "hair net",
             "beard net",
         ]
     ):
-        return "retail_food_customs_adjacent"
+        return "peripheral_commerce_customs_adjacent"
     if "facial recognition" in t or "identify individuals" in t or "identity resolution" in t:
         return "privacy_identity_sensitive"
     if any(
@@ -249,7 +256,11 @@ def assign_theme(text_blob: str) -> str:
 
 
 def cross_bucket_quote_duplicates(df: pd.DataFrame) -> pd.DataFrame:
-    """Per call_id: quotes appearing in both buckets (normalized)."""
+    """
+    Per call_id: true if any normalized quote appears as evidence on both a safety row
+    and a nonsafety row in that call. Quotes are taken from each row's all_quotes_norm,
+    split on ' || '; matching is exact string equality after norm_quote (lower + ws).
+    """
     per_call: list[dict] = []
     for call_id, g in df.groupby("call_id"):
         by_q: dict[str, set[str]] = {}
@@ -331,13 +342,83 @@ def add_quality_flags(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def setup_mpl_style() -> None:
+    plt.rcParams.update(
+        {
+            "figure.facecolor": "white",
+            "axes.facecolor": "white",
+            "axes.grid": True,
+            "axes.axisbelow": True,
+            "grid.alpha": 0.28,
+            "grid.linestyle": "--",
+            "grid.color": "#b0c4de",
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.titleweight": "semibold",
+            "axes.titlesize": 12,
+            "font.size": 10,
+        }
+    )
+
+
 def plot_bar(series: pd.Series, title: str, fname: str, rotate: bool = True) -> None:
-    plt.figure(figsize=(10, max(4, 0.35 * len(series))))
-    series.sort_values(ascending=True).plot(kind="barh", color="#2c5282")
-    plt.title(title)
+    setup_mpl_style()
+    fig_h = max(4.0, 0.38 * len(series))
+    _, ax = plt.subplots(figsize=(10, fig_h))
+    s = series.sort_values(ascending=True)
+    s.plot(kind="barh", ax=ax, color="#1a5278", edgecolor="none", linewidth=0)
+    ax.set_title(title, pad=12)
+    ax.grid(axis="x", alpha=0.35)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_color("#c8d6e5")
+    ax.spines["bottom"].set_color("#c8d6e5")
+    ax.tick_params(colors="#2f3640")
     plt.tight_layout()
-    plt.savefig(OUT / fname, dpi=150)
+    plt.savefig(OUT / fname, dpi=150, bbox_inches="tight")
     plt.close()
+
+
+def export_theme_tfidf_audit(df: pd.DataFrame, top_n: int = 12) -> None:
+    """
+    For each nonsafety theme, report top TF-IDF terms over label+description only
+    (not quotes) so the table audits rule buckets without double-counting evidence text.
+    """
+    ns = df[df["bucket"] == "nonsafety"]
+    if ns.empty:
+        return
+    docs = (
+        ns["label"].fillna("").str.lower() + " " + ns["description"].fillna("").str.lower()
+    ).tolist()
+    vectorizer = TfidfVectorizer(
+        max_features=800,
+        ngram_range=(1, 2),
+        min_df=1,
+        max_df=0.95,
+        stop_words="english",
+    )
+    X = vectorizer.fit_transform(docs)
+    names = np.array(vectorizer.get_feature_names_out())
+    themes = ns["theme"].to_numpy()
+    rows: list[dict] = []
+    for th in sorted(ns["theme"].unique()):
+        mask = themes == th
+        if not mask.any():
+            continue
+        sub = X[mask]
+        mu = np.asarray(sub.mean(axis=0)).ravel()
+        order = np.argsort(mu)[::-1][:top_n]
+        for rank, j in enumerate(order, start=1):
+            if mu[j] <= 0:
+                break
+            rows.append(
+                {
+                    "theme": th,
+                    "rank": rank,
+                    "term": names[j],
+                    "mean_tfidf": round(float(mu[j]), 5),
+                }
+            )
+    pd.DataFrame(rows).to_csv(OUT / "theme_tfidf_top_terms.csv", index=False)
 
 
 def all_calls_coverage(df: pd.DataFrame) -> pd.DataFrame:
@@ -388,6 +469,8 @@ def main() -> None:
         ns.groupby("theme")["call_id"].nunique().sort_values(ascending=False)
     )
     theme_calls.to_csv(OUT / "nonsafety_theme_distinct_calls.csv", header=["distinct_calls"])
+
+    export_theme_tfidf_audit(df)
 
     # Quality incidence (row-level)
     flags = {

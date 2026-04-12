@@ -1,0 +1,189 @@
+theme,rank,term,mean_tfidf
+actions_coaching_adoption,1,actions,0.18483
+actions_coaching_adoption,2,workflow,0.10225
+actions_coaching_adoption,3,assign,0.0746
+actions_coaching_adoption,4,actions workflow,0.0653
+actions_coaching_adoption,5,impact,0.05904
+actions_coaching_adoption,6,changes,0.05587
+actions_coaching_adoption,7,dates,0.05188
+actions_coaching_adoption,8,assigned,0.05123
+actions_coaching_adoption,9,accountability,0.0509
+actions_coaching_adoption,10,use,0.05035
+actions_coaching_adoption,11,track,0.04725
+actions_coaching_adoption,12,markers,0.04601
+alert_tuning_scoping_fidelity,1,false,0.13161
+alert_tuning_scoping_fidelity,2,false positives,0.10456
+alert_tuning_scoping_fidelity,3,positives,0.10456
+alert_tuning_scoping_fidelity,4,thresholds,0.09568
+alert_tuning_scoping_fidelity,5,noise,0.08987
+alert_tuning_scoping_fidelity,6,quality,0.08758
+alert_tuning_scoping_fidelity,7,cameras,0.06702
+alert_tuning_scoping_fidelity,8,alert,0.06514
+alert_tuning_scoping_fidelity,9,reduce,0.06384
+alert_tuning_scoping_fidelity,10,maintenance,0.06218
+alert_tuning_scoping_fidelity,11,configure,0.06048
+alert_tuning_scoping_fidelity,12,consistent,0.0566
+analytics_dashboards_benchmarks,1,boards,0.08164
+analytics_dashboards_benchmarks,2,analytics,0.06926
+analytics_dashboards_benchmarks,3,use,0.04228
+analytics_dashboards_benchmarks,4,shift,0.03864
+analytics_dashboards_benchmarks,5,incident,0.03711
+analytics_dashboards_benchmarks,6,heat,0.03556
+analytics_dashboards_benchmarks,7,heat maps,0.03556
+analytics_dashboards_benchmarks,8,maps,0.03556
+analytics_dashboards_benchmarks,9,view,0.03456
+analytics_dashboards_benchmarks,10,heatmap,0.03272
+analytics_dashboards_benchmarks,11,operational,0.03216
+analytics_dashboards_benchmarks,12,provide,0.03037
+cost_risk_financial_proof,1,shrink,0.18485
+cost_risk_financial_proof,2,damage,0.18038
+cost_risk_financial_proof,3,product,0.14223
+cost_risk_financial_proof,4,impacts,0.10357
+cost_risk_financial_proof,5,pit,0.07963
+cost_risk_financial_proof,6,impacts identify,0.07762
+cost_risk_financial_proof,7,injury trends,0.07683
+cost_risk_financial_proof,8,product damage,0.07344
+cost_risk_financial_proof,9,premiums,0.0706
+cost_risk_financial_proof,10,prevention,0.06794
+cost_risk_financial_proof,11,lower,0.06563
+cost_risk_financial_proof,12,reduce,0.06539
+dock_door_loading_ops,1,dock,0.21137
+dock_door_loading_ops,2,open,0.20713
+dock_door_loading_ops,3,door,0.16436
+dock_door_loading_ops,4,duration,0.13791
+dock_door_loading_ops,5,open door,0.10955
+dock_door_loading_ops,6,dock door,0.09497
+dock_door_loading_ops,7,door duration,0.09351
+dock_door_loading_ops,8,duration monitoring,0.06868
+dock_door_loading_ops,9,hours,0.06795
+dock_door_loading_ops,10,door open,0.05813
+dock_door_loading_ops,11,track,0.05798
+dock_door_loading_ops,12,monitoring,0.05381
+integrations_data_export,1,integration,0.09847
+integrations_data_export,2,data,0.08564
+integrations_data_export,3,email,0.08508
+integrations_data_export,4,reporting,0.08456
+integrations_data_export,5,systems,0.05995
+integrations_data_export,6,daily,0.05816
+integrations_data_export,7,export,0.05803
+integrations_data_export,8,api,0.05787
+integrations_data_export,9,actions,0.05201
+integrations_data_export,10,external,0.05065
+integrations_data_export,11,report,0.05009
+integrations_data_export,12,workflow,0.04482
+inventory_security_loss,1,security,0.19017
+inventory_security_loss,2,unauthorized,0.08248
+inventory_security_loss,3,hours,0.07532
+inventory_security_loss,4,monitoring,0.07508
+inventory_security_loss,5,areas,0.07147
+inventory_security_loss,6,security monitoring,0.06462
+inventory_security_loss,7,open,0.06241
+inventory_security_loss,8,restricted,0.06183
+inventory_security_loss,9,alert,0.06103
+inventory_security_loss,10,access,0.05667
+inventory_security_loss,11,area,0.05001
+inventory_security_loss,12,fence,0.04917
+investigations_evidence_timestamps,1,damage,0.19797
+investigations_evidence_timestamps,2,investigations,0.1625
+investigations_evidence_timestamps,3,video,0.14461
+investigations_evidence_timestamps,4,claims,0.13623
+investigations_evidence_timestamps,5,guided,0.09815
+investigations_evidence_timestamps,6,guided vehicles,0.09815
+investigations_evidence_timestamps,7,racks,0.09413
+investigations_evidence_timestamps,8,product,0.09174
+investigations_evidence_timestamps,9,vehicles,0.08633
+investigations_evidence_timestamps,10,avoid,0.08325
+investigations_evidence_timestamps,11,collisions,0.08279
+investigations_evidence_timestamps,12,ap,0.08258
+operational_shutdown_controls,1,shutdown,0.60595
+operational_shutdown_controls,2,machine,0.56325
+operational_shutdown_controls,3,use case,0.24513
+operational_shutdown_controls,4,discuss,0.23701
+operational_shutdown_controls,5,operations,0.21823
+operational_shutdown_controls,6,case,0.21321
+operational_shutdown_controls,7,workflow,0.18443
+operational_shutdown_controls,8,operational,0.16998
+operational_shutdown_controls,9,support,0.16592
+operational_shutdown_controls,10,use,0.12566
+other_or_mixed,1,monitoring,0.03939
+other_or_mixed,2,time,0.03661
+other_or_mixed,3,reduce,0.0336
+other_or_mixed,4,camera,0.03226
+other_or_mixed,5,support,0.03215
+other_or_mixed,6,new,0.02929
+other_or_mixed,7,ai,0.02665
+other_or_mixed,8,review,0.0254
+other_or_mixed,9,internal,0.02532
+other_or_mixed,10,using,0.02522
+other_or_mixed,11,use,0.02347
+other_or_mixed,12,rollout,0.02329
+peripheral_commerce_customs_adjacent,1,nets,0.13233
+peripheral_commerce_customs_adjacent,2,food,0.12413
+peripheral_commerce_customs_adjacent,3,customs,0.10679
+peripheral_commerce_customs_adjacent,4,beard,0.09989
+peripheral_commerce_customs_adjacent,5,compliance,0.09468
+peripheral_commerce_customs_adjacent,6,food safety,0.08553
+peripheral_commerce_customs_adjacent,7,customs services,0.08081
+peripheral_commerce_customs_adjacent,8,services,0.08081
+peripheral_commerce_customs_adjacent,9,compliance hair,0.07995
+peripheral_commerce_customs_adjacent,10,hair,0.07995
+peripheral_commerce_customs_adjacent,11,beard nets,0.07829
+peripheral_commerce_customs_adjacent,12,merchandising,0.06693
+pit_parking_flow_idle,1,parking,0.25201
+pit_parking_flow_idle,2,parking duration,0.18153
+pit_parking_flow_idle,3,duration,0.15656
+pit_parking_flow_idle,4,parked,0.1272
+pit_parking_flow_idle,5,pit parking,0.12092
+pit_parking_flow_idle,6,flow,0.11496
+pit_parking_flow_idle,7,pit,0.11123
+pit_parking_flow_idle,8,dwell time,0.09004
+pit_parking_flow_idle,9,dwell,0.08378
+pit_parking_flow_idle,10,time,0.08031
+pit_parking_flow_idle,11,remain,0.07588
+pit_parking_flow_idle,12,crossway,0.07253
+privacy_identity_sensitive,1,facial,0.31126
+privacy_identity_sensitive,2,facial recognition,0.22958
+privacy_identity_sensitive,3,individuals,0.22454
+privacy_identity_sensitive,4,recognition,0.21723
+privacy_identity_sensitive,5,identify individuals,0.15563
+privacy_identity_sensitive,6,desire,0.15563
+privacy_identity_sensitive,7,high,0.15075
+privacy_identity_sensitive,8,service,0.14264
+privacy_identity_sensitive,9,shrink,0.13121
+privacy_identity_sensitive,10,identify,0.10349
+privacy_identity_sensitive,11,service alerts,0.07538
+privacy_identity_sensitive,12,shoppers,0.07538
+regulatory_compliance_positioning,1,fines,0.63219
+regulatory_compliance_positioning,2,compliance,0.41838
+regulatory_compliance_positioning,3,maintain,0.27801
+regulatory_compliance_positioning,4,obstruction detection,0.27801
+regulatory_compliance_positioning,5,obstruction,0.26576
+regulatory_compliance_positioning,6,avoid,0.23346
+regulatory_compliance_positioning,7,access,0.21766
+regulatory_compliance_positioning,8,monitor,0.18691
+regulatory_compliance_positioning,9,detection,0.18436
+regulatory_compliance_positioning,10,safety,0.17111
+reporting_executive_stakeholders,1,reporting,0.15223
+reporting_executive_stakeholders,2,reports,0.06514
+reporting_executive_stakeholders,3,year,0.06363
+reporting_executive_stakeholders,4,track,0.05599
+reporting_executive_stakeholders,5,trends,0.05345
+reporting_executive_stakeholders,6,safety,0.05036
+reporting_executive_stakeholders,7,data,0.04726
+reporting_executive_stakeholders,8,platform,0.04607
+reporting_executive_stakeholders,9,executive,0.04415
+reporting_executive_stakeholders,10,weekly,0.04405
+reporting_executive_stakeholders,11,assign,0.04229
+reporting_executive_stakeholders,12,provide,0.03851
+throughput_layout_productivity,1,productivity,0.2833
+throughput_layout_productivity,2,improve,0.17965
+throughput_layout_productivity,3,pallet,0.15505
+throughput_layout_productivity,4,deploying,0.14584
+throughput_layout_productivity,5,reduce downtime,0.14584
+throughput_layout_productivity,6,hot,0.13799
+throughput_layout_productivity,7,downtime,0.13191
+throughput_layout_productivity,8,gains,0.12797
+throughput_layout_productivity,9,efficiency gains,0.12797
+throughput_layout_productivity,10,heights segregate,0.1112
+throughput_layout_productivity,11,heights,0.1112
+throughput_layout_productivity,12,segregate,0.1112
