@@ -1,0 +1,138 @@
+general_label,sub_label,sub_call_count,sub_evidence,sub_customer_voices,call_count,total_evidence,customer_voice_count,confidence
+Analytics & Reporting,accelerate incident investigations with timestamps,1,3,0,21,83,25,HIGH
+Analytics & Reporting,access to heatmap exploration tools for power users,1,1,0,21,83,25,HIGH
+Analytics & Reporting,boards for targeted monitoring and trend detection,1,6,1,21,83,25,HIGH
+Analytics & Reporting,cross-facility summary view for benchmarking,1,3,0,21,83,25,HIGH
+Analytics & Reporting,cross-site and shift compliance benchmarking,1,2,0,21,83,25,HIGH
+Analytics & Reporting,crosssite safety analytics and benchmarking,1,3,1,21,83,25,HIGH
+Analytics & Reporting,data overload management via boards and filtered default views,1,3,1,21,83,25,HIGH
+Analytics & Reporting,distributed area ownership via boards and tier process,1,3,2,21,83,25,HIGH
+Analytics & Reporting,enterprise analytics and benchmarking across sites,1,3,0,21,83,25,HIGH
+Analytics & Reporting,enterprise safety analytics and summary view,1,3,0,21,83,25,HIGH
+Analytics & Reporting,evaluate value using claims and injury trends,1,4,3,21,83,25,HIGH
+Analytics & Reporting,exclude planned events from analytics to avoid skewed metrics,1,5,1,21,83,25,HIGH
+Analytics & Reporting,heat maps to identify operational bottlenecks and movement patterns,1,2,0,21,83,25,HIGH
+Analytics & Reporting,heatmap-based prioritization of reviews,1,2,1,21,83,25,HIGH
+Analytics & Reporting,heatmaps analytics to prioritize focus,1,3,0,21,83,25,HIGH
+Analytics & Reporting,identity resolution for incident investigations facial recognition request,1,3,3,21,83,25,HIGH
+Analytics & Reporting,operational efficiency insights from video analytics,1,1,0,21,83,25,HIGH
+Analytics & Reporting,operations analytics congestion and repeated task measurement,1,3,1,21,83,25,HIGH
+Analytics & Reporting,per-camera heatmap drill-down by incident type for analysis,1,3,0,21,83,25,HIGH
+Analytics & Reporting,post-intervention markers and trend analysis for roi,1,3,2,21,83,25,HIGH
+Analytics & Reporting,quantify impact of safety interventions with leading indicators and markers,1,4,0,21,83,25,HIGH
+Analytics & Reporting,role-based boards and camera access for supervisors,1,4,2,21,83,25,HIGH
+Analytics & Reporting,safety performance benchmarking and goal tracking,1,1,0,21,83,25,HIGH
+Analytics & Reporting,site report and heatmap analytics to find hotspots by camera/time and track outcomes,1,6,0,21,83,25,HIGH
+Analytics & Reporting,standardize monitored incident types across sites,1,2,2,21,83,25,HIGH
+Analytics & Reporting,use heatmaps and claims data to target and validate impact,1,3,1,21,83,25,HIGH
+Analytics & Reporting,use of voxel boards for simple data visualization and team communication,1,4,4,21,83,25,HIGH
+Operational Efficiency,parking duration monitoring,2,4,0,17,53,17,HIGH
+Operational Efficiency,charger parking duration telemetry,1,2,1,17,53,17,HIGH
+Operational Efficiency,conveyor congestion detection for operational efficiency,1,3,0,17,53,17,HIGH
+Operational Efficiency,early issue detection for downtime prevention,1,2,2,17,53,17,HIGH
+Operational Efficiency,equipment issue monitoring,1,3,2,17,53,17,HIGH
+Operational Efficiency,fork truck idle time monitoring via sterling axis insights,1,3,3,17,53,17,HIGH
+Operational Efficiency,identify operational improvements and efficiency gains from data,1,1,0,17,53,17,HIGH
+Operational Efficiency,operational anomaly detection,1,3,0,17,53,17,HIGH
+Operational Efficiency,operational efficiency identification,1,3,0,17,53,17,HIGH
+Operational Efficiency,operational productivity and safety program efficiency gains,1,6,0,17,53,17,HIGH
+Operational Efficiency,product condition and dwell-time detection,1,3,1,17,53,17,HIGH
+Operational Efficiency,product condition monitoring,1,3,0,17,53,17,HIGH
+Operational Efficiency,quality control visual inspection with cameras,1,2,2,17,53,17,HIGH
+Operational Efficiency,quality inspection via computer vision,1,2,0,17,53,17,HIGH
+Operational Efficiency,reduce time spent on manual observations,1,1,0,17,53,17,HIGH
+Operational Efficiency,sensitive product condition monitoring,1,7,6,17,53,17,HIGH
+Operational Efficiency,staff efficiency and mobile guidance,1,2,0,17,53,17,HIGH
+Operational Efficiency,warehouse productivity via wearable device optimization,1,3,0,17,53,17,HIGH
+Dock & Door Operations,open door duration monitoring,2,3,2,13,30,13,HIGH
+Dock & Door Operations,cold storage door monitoring for energy savings,1,2,0,13,30,13,HIGH
+Dock & Door Operations,detect equipment set on dock plates,1,1,1,13,30,13,HIGH
+Dock & Door Operations,dock door open-duration tracking,1,1,1,13,30,13,HIGH
+Dock & Door Operations,door/asset damage prevention via intersection monitoring,1,2,0,13,30,13,HIGH
+Dock & Door Operations,open cooler/freezer door monitoring for energy/product protection,1,2,0,13,30,13,HIGH
+Dock & Door Operations,open dock door duration monitoring and threshold tuning,1,8,4,13,30,13,HIGH
+Dock & Door Operations,open door duration tracking for turn-time management,1,2,0,13,30,13,HIGH
+Dock & Door Operations,open door monitoring for security,1,1,1,13,30,13,HIGH
+Dock & Door Operations,operational analytics monitor open door durations,1,1,0,13,30,13,HIGH
+Dock & Door Operations,reduce chipotle dry dock congestion by splitting shifts,1,3,3,13,30,13,HIGH
+Dock & Door Operations,trailer detention and turnaround time tracking,1,2,1,13,30,13,HIGH
+Dock & Door Operations,trailer pull-away detection at docks,1,2,0,13,30,13,HIGH
+General Safety & Misc,use historical data to support internal review,2,6,1,9,29,14,HIGH
+General Safety & Misc,automate camera monitoring to save staff time,1,3,2,9,29,14,HIGH
+General Safety & Misc,automated global regulation monitoring for customs services,1,1,1,9,29,14,HIGH
+General Safety & Misc,continuous ai safety coverage vs human observation,1,3,2,9,29,14,HIGH
+General Safety & Misc,conversational ai overlay for customs platform,1,2,2,9,29,14,HIGH
+General Safety & Misc,implementing velocityehs system,1,2,2,9,29,14,HIGH
+General Safety & Misc,iot devices for the general supply chain,1,1,1,9,29,14,HIGH
+General Safety & Misc,machine shutdown use case operations,1,3,0,9,29,14,HIGH
+General Safety & Misc,maintenance window suppression no incident capture during scheduled work,1,4,2,9,29,14,HIGH
+General Safety & Misc,noise reduction via selective use case scoping,1,4,1,9,29,14,HIGH
+Customer Success & Commercial,build business case and drive cultural/retention benefits with voxel,1,5,0,8,30,12,HIGH
+Customer Success & Commercial,business case support for internal stakeholders,1,3,1,8,30,12,HIGH
+Customer Success & Commercial,cost-sensitive vendor evaluation incl falcon peak vision,1,5,5,8,30,12,HIGH
+Customer Success & Commercial,ongoing partnership and customer success support,1,4,1,8,30,12,HIGH
+Customer Success & Commercial,per-user language localization to spanish,1,5,0,8,30,12,HIGH
+Customer Success & Commercial,report subscriptions and exports pdf/csv/ppt for stakeholder sharing,1,3,0,8,30,12,HIGH
+Customer Success & Commercial,responsive customer support and troubleshooting,1,2,2,8,30,12,HIGH
+Customer Success & Commercial,select scalable multi-domain solutions within budget constraints,1,3,3,8,30,12,HIGH
+Integration & Deployment,camera coverage planning and rescoping to address blind spots,1,4,2,7,33,18,HIGH
+Integration & Deployment,export operational data to external bi/ehs systems,1,3,0,7,33,18,HIGH
+Integration & Deployment,improve data accuracy via precise region configuration,1,3,0,7,33,18,HIGH
+Integration & Deployment,increase camera coverage for monitoring and business case,1,4,2,7,33,18,HIGH
+Integration & Deployment,integrate with existing camera infrastructure no hardware replacement,1,4,2,7,33,18,HIGH
+Integration & Deployment,integrate with existing cameras and minimize it burden,1,6,3,7,33,18,HIGH
+Integration & Deployment,upgrade legacy nvr/vms with ai capabilities,1,3,3,7,33,18,HIGH
+Integration & Deployment,validate detection accuracy/precision and false positive/negative thresholds in dense production cells,1,6,6,7,33,18,HIGH
+Security & After-Hours,after-hours presence/time-based access monitoring,1,1,0,7,16,5,HIGH
+Security & After-Hours,ai governance and security compliance review,1,3,3,7,16,5,HIGH
+Security & After-Hours,facility security monitoring with cctv,1,1,1,7,16,5,HIGH
+Security & After-Hours,nopedestrian zone and afterhours presence monitoring for lp/security,1,3,0,7,16,5,HIGH
+Security & After-Hours,perimeter fence intrusion/security monitoring,1,1,1,7,16,5,HIGH
+Security & After-Hours,restricted access behind registers and counters using rules/uniforms,1,3,0,7,16,5,HIGH
+Security & After-Hours,security monitoring use cases yard/internal,1,2,0,7,16,5,HIGH
+Security & After-Hours,security/area control and after-hours presence detection,1,2,0,7,16,5,HIGH
+Video & Evidence,driver exoneration using video evidence after a crash,1,3,0,7,12,3,HIGH
+Video & Evidence,embed incident videos in presentation decks,1,2,1,7,12,3,HIGH
+Video & Evidence,facial recognition to identify individuals in footage,1,3,0,7,12,3,HIGH
+Video & Evidence,link incident logs to camera footage for leader review,1,1,0,7,12,3,HIGH
+Video & Evidence,protect privacy via body blurring to support wider use,1,1,0,7,12,3,HIGH
+Video & Evidence,reduce manual video review workload,1,1,1,7,12,3,HIGH
+Video & Evidence,video footage retrieval,1,1,1,7,12,3,HIGH
+Forklift / PIT Safety,address pit parking duration impacting aisle flow at central crossway,1,4,2,6,17,4,HIGH
+Forklift / PIT Safety,forklift stop-at-intersection compliance tracking and analytics,1,4,0,6,17,4,HIGH
+Forklift / PIT Safety,pit parking duration and dwell-time analytics for operational flow,1,2,1,6,17,4,HIGH
+Forklift / PIT Safety,pit parking duration monitoring and camera zone tuning,1,4,1,6,17,4,HIGH
+Forklift / PIT Safety,reduce property damage equipment repair costs and product shrink from pit incidents,1,2,0,6,17,4,HIGH
+Forklift / PIT Safety,reduce shrink by detecting product damage from pit impacts,1,1,0,6,17,4,HIGH
+Shrink & Loss Prevention,change management impact tracking and leadership storytelling,1,4,1,5,11,2,HIGH
+Shrink & Loss Prevention,product and infrastructure damage detection collisions with racks/product,1,3,1,5,11,2,HIGH
+Shrink & Loss Prevention,product damage tracking,1,1,0,5,11,2,HIGH
+Shrink & Loss Prevention,protect laser-guided vehicles agvs from damage,1,1,0,5,11,2,HIGH
+Shrink & Loss Prevention,shrink/loss prevention from mishandling impacts,1,2,0,5,11,2,HIGH
+Near-Miss & Claims,lower workers comp premiums by demonstrating improved risk,1,3,3,4,12,3,HIGH
+Near-Miss & Claims,near-miss and property damage data for ap claims/investigations,1,2,0,4,12,3,HIGH
+Near-Miss & Claims,reduce injury and liability costs via targeted interventions,1,3,0,4,12,3,HIGH
+Near-Miss & Claims,retail floor hazard detection to reduce liability exposure,1,2,0,4,12,3,HIGH
+Near-Miss & Claims,retail front-of-store liability reduction,1,2,0,4,12,3,HIGH
+Obstruction & Egress,aisle obstruction and pallet buildup monitoring to improve pallet flow,1,3,3,4,10,4,HIGH
+Obstruction & Egress,conveyor jam/no-obstruction detection and root-cause review,1,4,1,4,10,4,HIGH
+Obstruction & Egress,obstruction detection for federal safety bureau compliance and fines avoidance,1,1,0,4,10,4,HIGH
+Obstruction & Egress,obstruction detection standardization across sites,1,2,0,4,10,4,HIGH
+PPE Compliance,door open/propped duration monitoring,1,2,0,4,6,0,MEDIUM
+PPE Compliance,food hygiene ppe compliance hair nets and beard nets,1,1,0,4,6,0,MEDIUM
+PPE Compliance,food safety and controlled-environment compliance monitoring,1,1,0,4,6,0,MEDIUM
+PPE Compliance,food safety ppe compliance hair nets and beard nets,1,2,0,4,6,0,MEDIUM
+Retail & Customer Service,customer service area staffing monitoring,1,1,0,3,6,5,HIGH
+Retail & Customer Service,customer-incident evidence capture and faster closure,1,4,4,3,6,5,HIGH
+Retail & Customer Service,potential expansion to retail stores,1,1,1,3,6,5,HIGH
+Vehicle & Speed Monitoring,no-idling/no-standing enforcement in parking and no-traffic areas,1,2,0,3,6,3,HIGH
+Vehicle & Speed Monitoring,vehicle idling monitoring ports,1,1,0,3,6,3,HIGH
+Vehicle & Speed Monitoring,yard gate driver behavior logging for carrier compliance,1,3,3,3,6,3,HIGH
+Zone & Access Control,after-hours restricted area monitoring time-based no-ped zones,1,8,2,2,10,2,MEDIUM
+Zone & Access Control,area controls restricted zones and product placement policies,1,2,0,2,10,2,MEDIUM
+Alerts & Notifications,automated weekly snapshots and data delivery,1,1,0,1,1,0,LOW
+Drone & Remote Inspection,drone-based remote inspection and auditing,1,2,2,1,2,2,LOW
+Ergonomics,optimize pallet stack heights and segregate pallet types to improve productivity,1,4,2,1,4,2,MEDIUM
+Fire Detection,early fire-related issue detection in mills,1,5,4,1,5,4,MEDIUM
+Impact Measurement,track intervention impact with platform markers,1,3,0,1,3,0,LOW
+Other,noparking zone enforcement,1,2,0,1,2,0,LOW
