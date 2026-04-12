@@ -1,7 +1,6 @@
 # Memo: Nonsafety / adjacent signals in customer calls & trust in extraction
 
 **To:** Voxel CTO / Research & Analytics hiring team  
-**From:** Take-home candidate  
 **Date:** April 12, 2026  
 **Subject:** Themes in anonymized extractions, quality risks, and three adjacent opportunities
 
@@ -23,18 +22,20 @@ On trust: **more than half** of calls with extractions show **the same underlyin
 
 **Thematic layer (nonsafety-focused).** I assigned one **theme** per row using ordered keyword rules over the full text blob (`label + description + evidence`). This collapses the long tail of unique labels into interpretable buckets. Distinct calls per theme (nonsafety rows only), sorted by reach:
 
-| Theme (short label) | Distinct calls (of 92 with ≥1 row) |
-|---------------------|-------------------------------------|
-| other_or_mixed | 41 |
-| analytics_dashboards_benchmarks | 28 |
-| integrations_data_export | 21 |
-| actions_coaching_adoption | 19 |
-| reporting_executive_stakeholders | 16 |
-| inventory_security_loss | 13 |
-| alert_tuning_scoping_fidelity | 9 |
-| dock_door_loading_ops | 8 |
-| cost_risk_financial_proof | 7 |
-| pit_parking_flow_idle | 6 |
+
+| Theme (short label)              | Distinct calls (of 92 with ≥1 row) |
+| -------------------------------- | ---------------------------------- |
+| other_or_mixed                   | 41                                 |
+| analytics_dashboards_benchmarks  | 28                                 |
+| integrations_data_export         | 21                                 |
+| actions_coaching_adoption        | 19                                 |
+| reporting_executive_stakeholders | 16                                 |
+| inventory_security_loss          | 13                                 |
+| alert_tuning_scoping_fidelity    | 9                                  |
+| dock_door_loading_ops            | 8                                  |
+| cost_risk_financial_proof        | 7                                  |
+| pit_parking_flow_idle            | 6                                  |
+
 
 Full tables: `outputs/nonsafety_theme_distinct_calls.csv`, `outputs/use_cases_long.csv`. Charts: `outputs/fig_nonsafety_theme_counts.png`, `outputs/fig_use_cases_per_call_dist.png`.
 
@@ -44,13 +45,15 @@ Full tables: `outputs/nonsafety_theme_distinct_calls.csv`, `outputs/use_cases_lo
 
 ## 2. Main quality issues (what breaks trust)
 
-| Issue | Scale (automated) | Why it matters |
-|--------|-------------------|----------------|
-| **Cross-bucket duplicate quotes** | **52.2%** of calls with rows | Undermines the safety vs nonsafety ontology; inflates counts and confuses prioritization. |
-| **Same label in both buckets** | **26.1%** of calls with rows | Suggests missing de-duplication or inconsistent bucketing rules. |
-| **Voxel-only evidence** | **32.8%** of all rows | Often reflects **enablement or roadmap narration**, not confirmed customer pull—must not be read as demand intensity. |
-| **Hedged language in evidence** | **31.8%** of rows | Not automatically wrong, but a **confidence discount** when prioritizing roadmap bets. |
-| **Empty extractions** | **7 / 99** files | Pipeline failure, empty transcript, or filtering—needs monitoring separate from per-row quality. |
+
+| Issue                             | Scale (automated)            | Why it matters                                                                                                        |
+| --------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Cross-bucket duplicate quotes** | **52.2%** of calls with rows | Undermines the safety vs nonsafety ontology; inflates counts and confuses prioritization.                             |
+| **Same label in both buckets**    | **26.1%** of calls with rows | Suggests missing de-duplication or inconsistent bucketing rules.                                                      |
+| **Voxel-only evidence**           | **32.8%** of all rows        | Often reflects **enablement or roadmap narration**, not confirmed customer pull—must not be read as demand intensity. |
+| **Hedged language in evidence**   | **31.8%** of rows            | Not automatically wrong, but a **confidence discount** when prioritizing roadmap bets.                                |
+| **Empty extractions**             | **7 / 99** files             | Pipeline failure, empty transcript, or filtering—needs monitoring separate from per-row quality.                      |
+
 
 Row-level rates are in `outputs/quality_flag_rates.png` / `.csv`. **Bottom line:** trust the extractions when (a) **customer speakers** appear, (b) **multiple distinct evidence lines** reinforce the same claim, and (c) the **quote substantiates the label** without overreach. Otherwise: **triage or human review**.
 
@@ -89,7 +92,7 @@ Themes are ranked here by **breadth across calls** plus a **customer voice** che
 
 **Implement quote-level de-duplication with a conflict queue before publishing extractions.**
 
-When the **same normalized quote** is attached to more than one use case—or to **both** buckets—auto-flag **`quote_conflict`** and route to a **lightweight human review** (or collapse to a **single primary** use case with secondary tags). Measure success by **(1)** drop in cross-bucket duplicate rate, **(2)** reduction in duplicated labels per call, and **(3)** reviewer minutes per 100 calls.
+When the **same normalized quote** is attached to more than one use case—or to **both** buckets—auto-flag `**quote_conflict`** and route to a **lightweight human review** (or collapse to a **single primary** use case with secondary tags). Measure success by **(1)** drop in cross-bucket duplicate rate, **(2)** reduction in duplicated labels per call, and **(3)** reviewer minutes per 100 calls.
 
 This directly attacks the highest-frequency structural defect (≈**half** of calls affected) and makes downstream analytics on nonsafety themes **much more trustworthy** without retraining the core model on day one.
 
@@ -97,6 +100,7 @@ This directly attacks the highest-frequency structural defect (≈**half** of ca
 
 ## Artifacts
 
-- **Code:** [`analyze_calls.py`](analyze_calls.py)  
-- **Method / reproducibility:** [`SUBMISSION.md`](SUBMISSION.md)  
-- **Outputs:** [`outputs/`](outputs/) (CSVs + PNGs)
+- **Code:** `[analyze_calls.py](analyze_calls.py)`  
+- **Method / reproducibility:** `[SUBMISSION.md](SUBMISSION.md)`  
+- **Outputs:** `[outputs/](outputs/)` (CSVs + PNGs)
+

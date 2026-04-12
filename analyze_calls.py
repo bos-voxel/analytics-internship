@@ -282,14 +282,28 @@ def same_call_label_dup_across_buckets(df: pd.DataFrame) -> pd.Series:
     return df.groupby("call_id").apply(dup_row)
 
 
+def is_short_substantive_evidence(all_quotes_norm: str) -> bool:
+    """
+    True when all *non-empty* quotes are jointly very short (<35 chars joined).
+    Ignores empty evidence lines so separator-only strings (e.g. " | " from blank
+    quotes) do not trigger a false positive.
+    """
+    raw = str(all_quotes_norm).strip()
+    if not raw:
+        return False
+    parts = [p.strip() for p in raw.split(" || ") if p.strip()]
+    if not parts:
+        return False
+    combined = " | ".join(parts)
+    return len(combined) < 35
+
+
 def add_quality_flags(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["theme"] = df["text_blob"].map(assign_theme)
 
     df["flag_no_evidence"] = df["evidence_count"] == 0
-    df["flag_single_short_quote"] = df["evidence_text"].map(
-        lambda s: len(s) > 0 and len(s) < 35
-    )
+    df["flag_single_short_quote"] = df["all_quotes_norm"].map(is_short_substantive_evidence)
     df["flag_voxel_only_evidence"] = df["voxel_evidence_share"].fillna(0) >= 1.0
     df["flag_hedged_quote"] = df["evidence_text"].str.lower().str.contains(
         r"\b(?:maybe|i think|not sure|sort of|kind of|might be|could be)\b",
