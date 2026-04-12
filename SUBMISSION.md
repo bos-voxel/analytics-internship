@@ -41,6 +41,8 @@ Matplotlib uses repo-local `.mplconfig/` (see top of `analyze_calls.py`).
 - `voxel_evidence_share` is `None` when there are zero evidence entries; the trust heuristic then scores buyer voice at zero for that row.
 - Personal “ambiguous problem” narrative for the role belongs in the **application email**, not a long essay here (README submit list stays lean).
 
+**What bugs me about this data (honest reservation):** The **short-quote** flag (`flag_single_short_quote`: substantive non-empty quotes joined under 35 characters) fires on **under 0.2%** of rows in this run (`outputs/quality_flag_rates.csv`). That threshold is arbitrary; it barely moves the memo because the slice is almost empty. If the rate were high, I would treat many labels as **under-evidenced** and refuse to rank themes tightly. Here the bigger honesty problem is **Voxel-only evidence** and **cross-bucket quote reuse**, not ultra-short quotes.
+
 ---
 
 ## Trust score (heuristic only)
@@ -55,9 +57,11 @@ Sum is capped at 1.0. Written to `outputs/use_cases_long.csv`; `outputs/trust_sc
 
 ---
 
-## Trade-offs
+## Trade-offs and what I ignored
 
-- **Why regex and an ordered rule table:** The data are dirty and time-boxed to a few hours. Explicit rules are fast to audit, diff in review, and pair with the TF-IDF table to see mis-bucketed language. I did not train or evaluate a classifier; any precision number would be fiction.
+- **Regex + ordered rules vs a model:** This was a **2–3 hour** scope call. A fine-tuned classifier or embedding clusterer would need labels, eval harness, and error analysis time I did not have. Rules are ugly; they are also **reviewable** in a PR and pair with the TF-IDF CSV for “does this bucket speak one language?”
+- **Anomalies I did not chase:** Single-call themes, one-off privacy or regulatory hits, and odd retail/dock keyword collisions. Chasing them would have turned the memo into a case-law digest and away from **repeatable GTM**. I logged the peripheral bucket instead of pretending every row deserved equal weight.
+- **Trust score weights:** The coefficients are a **deliberate stub** for sorting examples, not fit to data. Changing them shifts row ordering, not the headline quality rates; I kept the memo tied to **flags and call-level dup stats** for that reason.
 - **If this were ~10 weeks:** Curate a few hundred labeled rows with PM alignment; train or prompt a small model (or few-shot LLM judge) to assign themes; report precision/recall or macro-F1 against that gold set; iterate rules or fine-tune from error analysis. Same gold set could score bucket exclusivity and quote reuse against transcript snippets.
 
 ---

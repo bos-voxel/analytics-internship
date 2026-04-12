@@ -91,7 +91,12 @@ def load_records() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# Ordered: first matching rule wins (specific before broad). Third element True = all keywords must match.
+# Nonsafety themes: ordered rules, first match wins. match_all=True means every keyword must appear.
+#
+# peripheral_commerce_customs_adjacent runs first so grocery / food-hygiene / hair-net language
+# (e.g. "hair net", "beard net") lands in a side bucket: real signal for some ICPs, but not the
+# core industrial warehouse story Voxel scales on today—keeps dock/yard and logistics themes clean.
+# privacy_identity_sensitive is early to pull sensitive identity use cases ahead of broad "security".
 THEME_RULES: list[tuple[str, tuple[str, ...], bool]] = [
     (
         "peripheral_commerce_customs_adjacent",
@@ -116,6 +121,7 @@ THEME_RULES: list[tuple[str, tuple[str, ...], bool]] = [
         False,
     ),
     (
+        # CV on existing cameras: dwell, doors, plates—ops metrics adjacent to safety installs.
         "dock_door_loading_ops",
         (
             "open door duration",
@@ -141,6 +147,7 @@ THEME_RULES: list[tuple[str, tuple[str, ...], bool]] = [
         False,
     ),
     (
+        # How vision output survives IT: feeds into BI, EHS stacks, tickets—not a generic "API" theme.
         "integrations_data_export",
         (
             "api",
@@ -181,6 +188,7 @@ THEME_RULES: list[tuple[str, tuple[str, ...], bool]] = [
         False,
     ),
     (
+        # Enterprise governance: cross-site visibility and comparison—not a chart for its own sake.
         "analytics_dashboards_benchmarks",
         (
             "heatmap",
@@ -224,6 +232,7 @@ THEME_RULES: list[tuple[str, tuple[str, ...], bool]] = [
         False,
     ),
     (
+        # Footage as system of record for finance / insurance / liability—not only EHS.
         "cost_risk_financial_proof",
         (
             "shrink",
