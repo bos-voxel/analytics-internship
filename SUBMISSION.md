@@ -6,7 +6,7 @@
 |----------|------|
 | [`analyze_calls.py`](analyze_calls.py) | Ingest JSON → long CSV → theme heuristics → quality flags → TF-IDF theme audit → summary tables + charts |
 | [`requirements.txt`](requirements.txt) | `pandas`, `matplotlib`, `scikit-learn`, `numpy` |
-| [`outputs/`](outputs/) | CSVs, PNGs, and `theme_tfidf_top_terms.csv` (per-theme TF-IDF on label+description) |
+| [`outputs/`](outputs/) | CSVs, PNGs, `theme_tfidf_top_terms.csv`, `trust_score_summary.csv`, and long table with `trust_score` |
 | [`ANALYSIS_MEMO.md`](ANALYSIS_MEMO.md) | Business memo |
 | [`takehome_analysis.ipynb`](takehome_analysis.ipynb) | Runnable notebook + short notes |
 
@@ -25,7 +25,9 @@ Matplotlib config uses repo-local `.mplconfig/` (see top of `analyze_calls.py`).
 
 ## Methodology and limitations
 
-**Themes.** Nonsafety labels are almost unique strings, so themes are **ordered keyword rules** over `label + description + evidence`. Rules are intentionally boring to read in code—they trade elegance for inspectability in a 2–3 hour window.
+**Themes.** Nonsafety labels are almost unique strings, so themes come from a single **ordered table** in code—`THEME_RULES` in `analyze_calls.py` (theme name → keyword tuple; first match wins; a few rows use **all-keywords** conjunctions). Rules trade elegance for inspectability in a short window.
+
+**Trust score (not a statistical model).** Each row gets `trust_score` ∈ [0, 1] as a **hand-tuned heuristic** aligned with “customer pull vs internal monologue,” not a fit model or calibrated probability. Components: **`min(evidence_count × 0.2, 0.4)`** (extra evidence helps but is capped), **`(1 − voxel_evidence_share) × 0.4`** when `voxel_evidence_share` is defined (share is `None` when there are **no** evidence speakers → customer term **0**), and **`+0.2`** when the row is **not** flagged hedged in `evidence_text`. The score is written to `outputs/use_cases_long.csv`; **`outputs/trust_score_summary.csv`** reports mean and quantiles by bucket. **Theme counts and Top 3 narrative are not recomputed** on a high-trust subset—use the score for interpretation and examples, not to change denominators.
 
 **TF-IDF audit.** Separately, for nonsafety rows only, I vectorize **`label + description` (quotes excluded)** with `TfidfVectorizer` and write **mean TF-IDF per theme** top terms to `outputs/theme_tfidf_top_terms.csv`. That file does not drive assignment; it **audits** whether rule buckets have coherent language. A 10-week internship version would iterate rules against that table or move to **embedding + semi-supervised** labeling with a small gold set.
 
@@ -37,7 +39,7 @@ Matplotlib config uses repo-local `.mplconfig/` (see top of `analyze_calls.py`).
 
 **What I did not have.** Full transcripts—only the extraction JSON—so I cannot re-judge model hallucinations against audio; findings are **conditional on the extract**.
 
-**Personal “messy problem” narrative** for the job application stays in the **application email** per the job post, not duplicated here.
+**Personal “messy / ambiguous problem” narrative** for the job application belongs in the **application email** (per the job post), not as a long essay in this repo; this file stays a **short methods appendix** aligned with the README submit list.
 
 ---
 

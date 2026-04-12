@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Load anonymized Voxel call extractions, build a long-table dataset, assign themes,
-flag extraction-quality issues, and write CSV summaries + figures to outputs/.
+flag extraction-quality issues, compute row-level trust heuristics, and write CSV
+summaries + figures to outputs/.
 """
 from __future__ import annotations
 
@@ -89,13 +90,11 @@ def load_records() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def assign_theme(text_blob: str) -> str:
-    """Single theme per row; first matching rule wins (specific before broad)."""
-    t = text_blob.lower()
-    # Peripheral commerce / customs / non-core industrial (no brand names)
-    if any(
-        k in t
-        for k in [
+# Ordered: first matching rule wins (specific before broad). Third element True = all keywords must match.
+THEME_RULES: list[tuple[str, tuple[str, ...], bool]] = [
+    (
+        "peripheral_commerce_customs_adjacent",
+        (
             "customs",
             "conversational ai overlay",
             "iot devices for the general supply chain",
@@ -107,26 +106,29 @@ def assign_theme(text_blob: str) -> str:
             "food hygiene",
             "hair net",
             "beard net",
-        ]
-    ):
-        return "peripheral_commerce_customs_adjacent"
-    if "facial recognition" in t or "identify individuals" in t or "identity resolution" in t:
-        return "privacy_identity_sensitive"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "privacy_identity_sensitive",
+        ("facial recognition", "identify individuals", "identity resolution"),
+        False,
+    ),
+    (
+        "dock_door_loading_ops",
+        (
             "open door duration",
             "door duration",
             "dock door",
             "dock plates",
             "loading dock",
             "dry dock",
-        ]
-    ):
-        return "dock_door_loading_ops"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "pit_parking_flow_idle",
+        (
             "parking duration",
             "no-parking",
             "no‑parking",
@@ -134,12 +136,12 @@ def assign_theme(text_blob: str) -> str:
             "fork truck idle",
             "pit parking",
             "aisle flow",
-        ]
-    ):
-        return "pit_parking_flow_idle"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "integrations_data_export",
+        (
             "api",
             "data export",
             "export operational data",
@@ -149,23 +151,23 @@ def assign_theme(text_blob: str) -> str:
             "workflow tool",
             "deep link",
             "email",
-        ]
-    ):
-        return "integrations_data_export"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "investigations_evidence_timestamps",
+        (
             "investigation",
             "timestamp",
             "exoneration",
             "crash",
             "incident investigations",
-        ]
-    ):
-        return "investigations_evidence_timestamps"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "reporting_executive_stakeholders",
+        (
             "executive",
             "shareholder",
             "quarterly",
@@ -174,12 +176,12 @@ def assign_theme(text_blob: str) -> str:
             "year-over-year",
             "trend reporting",
             "reporting",
-        ]
-    ):
-        return "reporting_executive_stakeholders"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "analytics_dashboards_benchmarks",
+        (
             "heatmap",
             "heat map",
             "boards",
@@ -189,12 +191,12 @@ def assign_theme(text_blob: str) -> str:
             "cross-site",
             "cross‑site",
             "usage analytics",
-        ]
-    ):
-        return "analytics_dashboards_benchmarks"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "alert_tuning_scoping_fidelity",
+        (
             "false positive",
             "alert volume",
             "noise reduction",
@@ -203,12 +205,12 @@ def assign_theme(text_blob: str) -> str:
             "selective use case",
             "precision",
             "threshold",
-        ]
-    ):
-        return "alert_tuning_scoping_fidelity"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "actions_coaching_adoption",
+        (
             "actions",
             "coaching",
             "accountability",
@@ -217,12 +219,12 @@ def assign_theme(text_blob: str) -> str:
             "supervisor",
             "adoption",
             "engagement",
-        ]
-    ):
-        return "actions_coaching_adoption"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "cost_risk_financial_proof",
+        (
             "shrink",
             "property damage",
             "repair cost",
@@ -231,28 +233,73 @@ def assign_theme(text_blob: str) -> str:
             "workers’ comp",
             "premium",
             "claims",
-        ]
-    ):
-        return "cost_risk_financial_proof"
-    if any(k in t for k in ["sensitive-inventory", "security", "after-hours", "area control"]):
-        return "inventory_security_loss"
-    if any(
-        k in t
-        for k in [
+        ),
+        False,
+    ),
+    (
+        "inventory_security_loss",
+        ("sensitive-inventory", "security", "after-hours", "area control"),
+        False,
+    ),
+    (
+        "throughput_layout_productivity",
+        (
             "productivity",
             "pallet stack",
             "throughput",
             "congestion",
             "wearable",
             "operational productivity",
-        ]
-    ):
-        return "throughput_layout_productivity"
-    if "obstruction" in t and "federal" in t:
-        return "regulatory_compliance_positioning"
-    if "machine shutdown" in t and "operations" in t:
-        return "operational_shutdown_controls"
+        ),
+        False,
+    ),
+    ("regulatory_compliance_positioning", ("obstruction", "federal"), True),
+    ("operational_shutdown_controls", ("machine shutdown", "operations"), True),
+]
+
+
+def assign_theme(text_blob: str) -> str:
+    """Single theme per row; first matching rule in THEME_RULES wins."""
+    t = text_blob.lower()
+    for theme, keys, match_all in THEME_RULES:
+        if match_all:
+            if all(k in t for k in keys):
+                return theme
+        elif any(k in t for k in keys):
+            return theme
     return "other_or_mixed"
+
+
+def compute_trust_score(
+    evidence_count: int,
+    voxel_evidence_share: float | None,
+    flag_hedged_quote: bool,
+) -> float:
+    """
+    Heuristic 0–1 score for how much to lean on a row as buyer pull (not a statistical model).
+    voxel_evidence_share None → customer term 0 (no usable speaker split).
+    """
+    ev = min(float(evidence_count) * 0.2, 0.4)
+    if voxel_evidence_share is None:
+        cust = 0.0
+    else:
+        cust = (1.0 - float(voxel_evidence_share)) * 0.4
+    hedge_bonus = 0.0 if flag_hedged_quote else 0.2
+    return round(ev + cust + hedge_bonus, 3)
+
+
+def add_trust_scores(df: pd.DataFrame) -> pd.DataFrame:
+    """Same formula as compute_trust_score, vectorized; NaN share → customer term 0."""
+    share = df["voxel_evidence_share"]
+    ev_part = np.minimum(df["evidence_count"].astype(float).to_numpy() * 0.2, 0.4)
+    cust_part = np.where(
+        share.isna().to_numpy(),
+        0.0,
+        (1.0 - share.astype(float).to_numpy()) * 0.4,
+    )
+    hedge_part = np.where(df["flag_hedged_quote"].to_numpy(), 0.0, 0.2)
+    df["trust_score"] = np.round(ev_part + cust_part + hedge_part, 3)
+    return df
 
 
 def cross_bucket_quote_duplicates(df: pd.DataFrame) -> pd.DataFrame:
@@ -339,6 +386,7 @@ def add_quality_flags(df: pd.DataFrame) -> pd.DataFrame:
         hit = g["label_norm"].isin(overlap)
         df.loc[g.index[hit], "flag_same_label_both_buckets_this_call"] = True
 
+    df = add_trust_scores(df)
     return df
 
 
@@ -492,6 +540,23 @@ def main() -> None:
             "calls_with_duplicate_label_across_buckets": call_label_dup_rate,
         }
     ).to_csv(OUT / "call_level_dup_rates.csv", header=["rate"])
+
+    def _trust_agg(sub: pd.DataFrame) -> dict:
+        ts = sub["trust_score"]
+        return {
+            "n": int(len(ts)),
+            "mean": float(ts.mean()),
+            "p25": float(ts.quantile(0.25)),
+            "median": float(ts.median()),
+            "p75": float(ts.quantile(0.75)),
+            "pct_ge_0_5": float((ts >= 0.5).mean()),
+        }
+
+    trust_rows: list[dict] = []
+    trust_rows.append({"bucket": "all", **_trust_agg(df)})
+    for b in ("safety", "nonsafety"):
+        trust_rows.append({"bucket": b, **_trust_agg(df[df["bucket"] == b])})
+    pd.DataFrame(trust_rows).to_csv(OUT / "trust_score_summary.csv", index=False)
 
     # Figures for memo
     plot_bar(theme_counts, "Nonsafety use cases by theme", "fig_nonsafety_theme_counts.png")
