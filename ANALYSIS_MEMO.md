@@ -1,96 +1,81 @@
-# Nonsafety signal, extraction trust, and where to place the next product bets
+# Nonsafety signal from extractions — memo
 
 **To:** Voxel leadership (CTO)  
 **Re:** Take-home — anonymized call extractions  
 **Date:** April 12, 2026  
 
-Treat this JSON as **directional voice-of-customer**, not a clean demand ledger: cross-bucket **quote reuse is pervasive**, many rows lean on **internal** evidence lines, and a third of quotes carry **hedged** wording. I still imposed a nonsafety **theme taxonomy**, added a transparent **trust score** per row (heuristic, not a model—see `outputs/trust_score_summary.csv`), and anchored product bets on **three adjacencies** that show up across many accounts and fit how pilots turn into **governance, integration, and ops expansion**.
+## Executive summary
+
+Roughly a third of extracted use-case rows cite only Voxel-side speakers in the evidence lines. That does not make the row “false,” but it often reads as enablement or pitch, not confirmed buyer pull. I treated the JSON as a noisy lead list, not a CRM of demand.
+
+The safety versus nonsafety split is mechanically messy: among calls that have at least one extracted row, about 52% show the same normalized quote string attached to both a safety and a nonsafety use case in that call (`outputs/call_level_dup_rates.csv`, definition in `SUBMISSION.md`). That inflates how “distinct” nonsafety problems look unless you dedupe or reconcile buckets—ontology and extraction hygiene, not a substitute for transcript-level hallucination claims.
+
+Voxel’s edge is computer vision on cameras customers already paid to install. The highest-leverage product story in this slice is reusing that footprint for operational telemetry (dock and yard behavior) under the same procurement motion as safety. A close second is enterprise-scale visibility and accountability—not “we need an API” in the abstract, but how multi-site leadership compares sites and holds operators responsible. A third thread that shows up in the rules and in the data is cost and risk: shrink, claims, and incident documentation where video becomes the system of record for finance and insurance conversations.
+
+Artifacts: code and reproducibility in `analyze_calls.py` and `SUBMISSION.md`; tables and figures under `outputs/`.
 
 ---
 
-## The data quality problem
+## What is broken in the extract (and what I measured)
 
-| Issue | What we measured | Why you should care |
-|--------|------------------|---------------------|
-| Cross-bucket quote reuse | **52.2%** of calls that have ≥1 row | The safety vs nonsafety split stops being a reliable ontology; counts double-count and prioritization skews. |
-| Same label in both buckets | **26.1%** of those calls | Suggests missing de-duplication or inconsistent bucketing rules in the extractor. |
-| Voxel-only evidence | **32.8%** of all rows | Often enablement or roadmap talk, not confirmed buyer pull—**do not** read as demand intensity without customer lines. |
-| Hedged wording in quotes | **31.8%** of rows | Not automatically wrong, but warrants a lower confidence tier for roadmap bets. |
-| Empty files | **7 / 99** JSON files have zero safety and zero nonsafety rows | Pipeline or upstream coverage gap—track separately from row-level noise. |
+Cross-bucket quote reuse: 52.2% of calls with ≥1 row (`call_level_dup_rates.csv`). Same label in both buckets: 26.1% of those calls. Voxel-only evidence lines: 32.8% of rows. Hedged phrasing in evidence text (regex screen): 31.8% of rows. Seven of 99 JSON files on disk have zero safety and zero nonsafety use cases.
 
-**When I trust a row:** customer-attributed evidence, multiple lines pointing at the same claim, and quotes that actually support the label without overreach. Everything else is triage. The **`trust_score`** column in `outputs/use_cases_long.csv` packages that intuition into a 0–1 heuristic (evidence depth capped, customer share of speakers, bonus when quotes are not hedged). I **did not** drop rows below any threshold or recompute Top 3 themes from a high-trust subset—the score is for **interpretation and examples**, not for changing denominators.
+To audit the 52% number yourself, run `python analyze_calls.py --list-dup-calls` and spot-check those `call_id` values in the raw JSON: the script flags a call when the exact same normalized quote appears on at least one safety row and one nonsafety row.
 
-Row-level rates and charts: `outputs/quality_flag_rates.csv`, `outputs/fig_quality_flags_pct.png`. Cross-bucket definition: within one `call_id`, the same normalized quote string appears on at least one safety row and one nonsafety row (`outputs/use_cases_long.csv`).
+Double-counting matters for roadmap math. If one customer utterance is filed twice, theme counts and “unique nonsafety asks” tilt upward without a matching increase in real breadth.
 
-**Roadmap risk from double-counting:** The same normalized quote appearing under **both** buckets is best read as **ontology / de-duplication failure** in the extract (and inconsistent bucketing rules), not as proof of “hallucinated” speech. If you ignore it, **nonsafety theme counts and “unique problem” tallies can look larger than the underlying customer asks**—so roadmap prioritization skews toward **double-counted demand**, separate from the README’s concern about **unverifiable** extract quality without full transcripts.
+Row-level flag rates and charts: `outputs/quality_flag_rates.csv`, `outputs/fig_quality_flags_pct.png`. Per-row trust triage: `trust_score` on `outputs/use_cases_long.csv` and distribution in `outputs/trust_score_summary.csv`. I did not recompute theme denominators or Top 3 rankings on a high-trust-only subset.
 
 ---
 
-## How I structured the mess (without pretending the labels are ground truth)
+## How I bucketed nonsafety (heuristic, not ground truth)
 
-Nonsafety `label` strings are almost all unique, so I imposed **one theme per row** using a single **ordered rule table** (`THEME_RULES` in `analyze_calls.py`) over `label + description + evidence`. That is a heuristic, not a discovered taxonomy.
+Nonsafety labels are almost all unique strings. I assigned one theme per row with an ordered keyword table in code (`THEME_RULES` in `analyze_calls.py`). I also ran TF-IDF on label plus description only (quotes excluded) and exported top terms per theme to `outputs/theme_tfidf_top_terms.csv` as a sanity check on whether the buckets pick up coherent language.
 
-To show the buckets are not arbitrary names, I also ran **TF-IDF on label+description only** (quotes excluded to avoid circularity) and exported **top terms per theme** to `outputs/theme_tfidf_top_terms.csv`. Rule boundaries stay in code; the CSV is the audit trail.
+Among 92 calls with at least one extracted row, nonsafety themes by distinct calls include: other_or_mixed (41), analytics_dashboards_benchmarks (28), integrations_data_export (21), actions_coaching_adoption (19), reporting_executive_stakeholders (16), inventory_security_loss (13), alert_tuning_scoping_fidelity (9), dock_door_loading_ops (9), cost_risk_financial_proof (7), pit_parking_flow_idle (6). Full table: `outputs/nonsafety_theme_distinct_calls.csv`.
 
-**Nonsafety themes by distinct calls** (of **92** calls with ≥1 extracted row):
-
-| Theme | Distinct calls |
-|--------|----------------|
-| other_or_mixed | 41 |
-| analytics_dashboards_benchmarks | 28 |
-| integrations_data_export | 21 |
-| actions_coaching_adoption | 19 |
-| reporting_executive_stakeholders | 16 |
-| inventory_security_loss | 13 |
-| alert_tuning_scoping_fidelity | 9 |
-| dock_door_loading_ops | 9 |
-| cost_risk_financial_proof | 7 |
-| pit_parking_flow_idle | 6 |
-
-Full tables: `outputs/nonsafety_theme_distinct_calls.csv`, `outputs/use_cases_long.csv`. Theme counts: `outputs/fig_nonsafety_theme_counts.png`.
-
-**Judgment call:** I grouped **peripheral commerce / customs / merchandising-style** asks into `peripheral_commerce_customs_adjacent` (**5** distinct calls in this slice—see theme file). I **did not** promote that cluster to Top 3. Voxel’s core motion is industrial camera AI; chasing thin, stylistically different verticals in this sample would dilute roadmap focus. One row that mentions a retailer’s “dry dock” congestion may land in `dock_door_loading_ops` by keyword overlap—that is an explicit tradeoff of **not** hard-coding brand names in rules.
+I grouped peripheral retail or customs-style language into `peripheral_commerce_customs_adjacent` (5 distinct calls) and did not elevate it to a top bet; it is stylistically thin relative to the core industrial camera story. A retailer mention of “dry dock” congestion can land in dock rules by keyword overlap—that is an explicit tradeoff of avoiding brand-specific hacks in a two-hour ruleset.
 
 ---
 
-## Three strategic adjacencies (what to sell next, and why Voxel should own them)
+## Three bets (ordered for Voxel’s CV plus GTM)
 
-### 1. Cross-site dashboards, boards, heatmaps, adoption visibility
+### 1. Dock doors, dwell, and loading-area telemetry (first)
 
-**What buyers are doing:** They talk about **all-sites views**, comparing locations, and whether usage and coaching are sticking—not just raw alerts.
+Buyers already discuss open-door duration, dock plates, loading behavior, and turnaround—often adjacent to pedestrian and PIT safety programs that justified the cameras.
 
-**Why Voxel should care:** This is the path from **pilot footprint** to **enterprise governance**: a durable way leadership judges safety and ops performance **across sites**, which is where contracts deepen after the first install—not a chart for its own sake.
+Why it fits Voxel: the same fixed camera network that sells on safety can produce dwell, turnaround, and flow metrics operations leaders care about. That is “safety budget, operations outcome,” which is an honest ROI expansion story for a vision product, not a generic SaaS feature.
 
-**Caveat:** Some rows are still vendor-led; I weighted themes by **spread across calls** and checked for buyer voice where possible.
+In this extract, dock_door_loading_ops hits 9 distinct calls; pit_parking_flow_idle adds 6 for a fuller yard picture. I keep them separate in the taxonomy but pair them narratively.
 
-### 2. APIs, BI exports, and ticket / LMS workflow integration
+### 2. Enterprise governance: rollups, benchmarks, and delivery into their stack (merged “dashboard + API”)
 
-**What buyers are doing:** They ask for **feeds into incident systems**, BI layers, and ways leadership does **not** have to live inside another portal.
+Buyers talk about cross-site views, heatmaps, boards, adoption of coaching workflows, and getting data into BI, ticketing, or email—so leadership is not trapped in another siloed portal.
 
-**Why Voxel should care:** Every standalone UI is friction. Feeds, exports, and deep links that **terminate in systems customers already run** shorten security review and procurement cycles relative to “another pane of glass.”
+Why it fits Voxel: the product question is not “do we ship REST endpoints.” It is whether a pilot in one plant can become a governed, comparable program across dozens of sites—where executives see variance, name underperformers, and wire alerts into systems that already pass security review. Integrations and exports are how that story survives procurement, not an end in themselves.
 
-**Caveat:** Integration depth varies; this is directionally strong in the extract, not a signed enterprise architecture.
+Theme spread: analytics_dashboards_benchmarks (28 calls), integrations_data_export (21), reporting_executive_stakeholders (16), plus overlapping adoption language in actions_coaching_adoption (19). Many rows still skew Voxel-led on evidence; I used call spread and spot checks, not row counts alone.
 
-### 3. Dock doors, open duration, loading-area operational telemetry
+### 3. Cost, risk, and “video as proof” (claims, shrink, liability)
 
-**What buyers are doing:** Concrete talk about **doors staying open**, turnaround expectations, and loading behavior adjacent to pedestrian / PIT programs.
+The rules pick up shrink, property damage, workers’ comp, premiums, and claims language. That cluster is smaller than analytics or dock in distinct calls (7 here) but strategically sharp: it ties footage to dollars and external stakeholders (insurers, legal, finance), not only EHS.
 
-**Why Voxel should care:** Safety budget is real; **operational line items often have more headroom**. The same camera footprint can support **throughput and dwell** stories next to compliance—i.e. a **safety-led wedge** with credible **ops-side ROI** language for expansion conversations.
-
-**Caveat:** **9** distinct calls in this theme here; I pair it with **6** in PIT parking / idle / flow for a fuller “yard and dock” picture but keep them separate in the taxonomy.
+Why it fits Voxel: vision outputs that timestamp and package evidence reduce dispute cost. It is a credible upsell path once trust in alerts and retention policy is solid.
 
 ---
 
-## Fixing the pipeline—not just the spreadsheet
+## Pipeline fixes I would prioritize before more taxonomy tuning
 
-The duplicate-quote rate is too high to fix only with a downstream “conflict queue,” though **quote-level de-duplication** with a `quote_conflict` flag and **lightweight human review** is still worth shipping.
+Speaker-aware extraction: today, internal `@voxelai.com` lines are useful for training customers but poison for “what did the buyer ask for” if they are weighted like customer speech. A practical first step is to run demand mining on customer-attributed quotes only—or to tag vendor monologue separately—before LLM summarization. That aligns with the high rate of Voxel-only evidence rows.
 
-**Upstream:** The extractor likely needs **mutually exclusive** instructions for safety vs nonsafety (or a second pass that **refuses** to emit a nonsafety use case whose evidence quote was already attached to a safety row). Pair that with **sampling**: e.g. 10 calls/week double-reviewed against transcript to measure **bucket disagreement** and **quote reuse**. Success metrics: lower cross-bucket duplicate rate, fewer duplicated labels per call, and stable reviewer minutes per 100 calls.
+Quote-level hygiene: enforce mutual exclusivity between safety and nonsafety at extraction time, or reject a nonsafety use case that reuses evidence quotes already bound to a safety row. Add a published `quote_conflict` field and sample weekly against audio to measure bucket disagreement.
+
+Sampling metrics: track cross-bucket duplicate rate, duplicated labels per call, and reviewer minutes per 100 calls. Success is a falling duplicate rate with stable coverage, not a prettier spreadsheet alone.
 
 ---
 
 ## Artifacts
 
-- Code: [`analyze_calls.py`](analyze_calls.py)  
-- Method / reproducibility: [`SUBMISSION.md`](SUBMISSION.md)  
-- Outputs: [`outputs/`](outputs/) — includes `theme_tfidf_top_terms.csv` for theme audits and `trust_score_summary.csv` for row-trust distribution  
+- [`analyze_calls.py`](analyze_calls.py)  
+- [`SUBMISSION.md`](SUBMISSION.md)  
+- [`outputs/`](outputs/) — includes `theme_tfidf_top_terms.csv`, `trust_score_summary.csv`, figures `fig_*.png`  

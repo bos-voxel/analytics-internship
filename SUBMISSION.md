@@ -4,9 +4,9 @@
 
 | Artifact | Role |
 |----------|------|
-| [`analyze_calls.py`](analyze_calls.py) | Ingest JSON → long CSV → theme heuristics → quality flags → TF-IDF theme audit → summary tables + charts |
+| [`analyze_calls.py`](analyze_calls.py) | JSON → long CSV → `THEME_RULES` themes → quality flags → trust heuristic → TF-IDF audit → summaries + figures |
 | [`requirements.txt`](requirements.txt) | `pandas`, `matplotlib`, `scikit-learn`, `numpy` |
-| [`outputs/`](outputs/) | CSVs, PNGs, `theme_tfidf_top_terms.csv`, `trust_score_summary.csv`, and long table with `trust_score` |
+| [`outputs/`](outputs/) | CSVs, PNGs, `theme_tfidf_top_terms.csv`, `trust_score_summary.csv`, `use_cases_long.csv` with `trust_score` |
 | [`ANALYSIS_MEMO.md`](ANALYSIS_MEMO.md) | Business memo |
 | [`takehome_analysis.ipynb`](takehome_analysis.ipynb) | Runnable notebook + short notes |
 
@@ -17,35 +17,54 @@ python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python analyze_calls.py
+# Optional: print call_ids with cross-bucket duplicate quotes (for manual JSON audit)
+python analyze_calls.py --list-dup-calls
+python analyze_calls.py --list-dup-calls 15
 ```
 
-Matplotlib config uses repo-local `.mplconfig/` (see top of `analyze_calls.py`).
+Matplotlib uses repo-local `.mplconfig/` (see top of `analyze_calls.py`).
 
 ---
 
-## Methodology and limitations
+## Methodology (short)
 
-**Themes.** Nonsafety labels are almost unique strings, so themes come from a single **ordered table** in code—`THEME_RULES` in `analyze_calls.py` (theme name → keyword tuple; first match wins; a few rows use **all-keywords** conjunctions). Rules trade elegance for inspectability in a short window.
+- **Themes:** Ordered table `THEME_RULES` in `analyze_calls.py` (first keyword match wins; two rules require all keywords). Labels are nearly unique; this is a rapid triage taxonomy, not discovered clusters.
+- **TF-IDF audit:** Nonsafety rows only, `label + description` (no quotes). Output: `outputs/theme_tfidf_top_terms.csv`. Does not drive assignment.
+- **Cross-bucket duplicates:** Per `call_id`, split `all_quotes_norm` on ` || `; flag if any normalized quote appears on ≥1 safety row and ≥1 nonsafety row. Rates in `outputs/call_level_dup_rates.csv`.
+- **Internal speakers:** `speaker_is_voxel()` if `speaker` contains `voxelai.com` or `@voxelai` (lowercased).
+- **Trust score:** Deliberately crude triage score in \[0, 1\], not a statistical model (see below). Theme counts and memo priorities are not recomputed on a filtered subset.
 
-**Trust score (not a statistical model).** Each row gets `trust_score` ∈ [0, 1] as a **hand-tuned heuristic** aligned with “customer pull vs internal monologue,” not a fit model or calibrated probability. Components: **`min(evidence_count × 0.2, 0.4)`** (extra evidence helps but is capped), **`(1 − voxel_evidence_share) × 0.4`** when `voxel_evidence_share` is defined (share is `None` when there are **no** evidence speakers → customer term **0**), and **`+0.2`** when the row is **not** flagged hedged in `evidence_text`. The score is written to `outputs/use_cases_long.csv`; **`outputs/trust_score_summary.csv`** reports mean and quantiles by bucket. **Theme counts and Top 3 narrative are not recomputed** on a high-trust subset—use the score for interpretation and examples, not to change denominators.
+**Limitations (bullets):**
 
-**TF-IDF audit.** Separately, for nonsafety rows only, I vectorize **`label + description` (quotes excluded)** with `TfidfVectorizer` and write **mean TF-IDF per theme** top terms to `outputs/theme_tfidf_top_terms.csv`. That file does not drive assignment; it **audits** whether rule buckets have coherent language. A 10-week internship version would iterate rules against that table or move to **embedding + semi-supervised** labeling with a small gold set.
+- No transcripts—only extraction JSON—so findings are conditional on the extract.
+- Keyword themes miss tail language; TF-IDF audit is a coarse coherence check, not validation.
+- `voxel_evidence_share` is `None` when there are zero evidence entries; the trust heuristic then scores buyer voice at zero for that row.
+- Personal “ambiguous problem” narrative for the role belongs in the **application email**, not a long essay here (README submit list stays lean).
 
-**Peripheral / non-core bucket.** I removed **brand-name** keywords from rules. A few rows that mix retail language with dock terms may bucket with **dock** on keyword overlap; the memo states that tradeoff explicitly.
+---
 
-**Internal vs customer speakers.** `speaker_is_voxel()` is true when the evidence `speaker` string contains **`voxelai.com`** or **`@voxelai`** (lowercased). In this dataset, internal lines look like `Name <fake.name@voxelai.com>`. I spot-checked multiple JSON files; if a future dataset used a different alias, this heuristic would need updating.
+## Trust score (heuristic only)
 
-**Cross-bucket duplicate quotes.** For each `call_id`, I split each row’s normalized quotes from `all_quotes_norm` on ` || ` and flag the call if **any** quote string appears on at least one safety row and at least one nonsafety row. I manually compared this to source JSON for high-profile examples (e.g. cross-site dashboard duplicated across buckets); the pattern matches README’s dock-plate-style duplication, not a separator bug in the script.
+`trust_score` is a hand-set rubric for sorting examples and sanity checks, not calibrated probability.
 
-**What I did not have.** Full transcripts—only the extraction JSON—so I cannot re-judge model hallucinations against audio; findings are **conditional on the extract**.
+- **Corroboration (max 0.35):** 0 if `evidence_count < 1`; else `min(0.35, 0.175 × min(evidence_count, 2))` so a second evidence line helps, then saturates.
+- **Buyer voice (max 0.45):** `(1 − voxel_evidence_share) × 0.45` when share is defined; if share is missing (`None`), this term is 0.
+- **Quote clarity (+0.2):** Added when the row is not flagged hedged (regex on `evidence_text` for a small set of hedging phrases).
 
-**Personal “messy / ambiguous problem” narrative** for the job application belongs in the **application email** (per the job post), not as a long essay in this repo; this file stays a **short methods appendix** aligned with the README submit list.
+Sum is capped at 1.0. Written to `outputs/use_cases_long.csv`; `outputs/trust_score_summary.csv` has mean and quantiles by bucket.
+
+---
+
+## Trade-offs
+
+- **Why regex and an ordered rule table:** The data are dirty and time-boxed to a few hours. Explicit rules are fast to audit, diff in review, and pair with the TF-IDF table to see mis-bucketed language. I did not train or evaluate a classifier; any precision number would be fiction.
+- **If this were ~10 weeks:** Curate a few hundred labeled rows with PM alignment; train or prompt a small model (or few-shot LLM judge) to assign themes; report precision/recall or macro-F1 against that gold set; iterate rules or fine-tune from error analysis. Same gold set could score bucket exclusivity and quote reuse against transcript snippets.
 
 ---
 
 ## If this were a 10-week internship
 
-- Build a **small gold set** (e.g. 30 calls) with PM-aligned taxonomy and measure rule / model precision on nonsafety themes.  
-- Add **explicit customer vs vendor** attribution columns, not only “Voxel-only evidence.”  
-- For the extractor: **prompt-level mutual exclusivity** between safety and nonsafety, plus **quote-level dedupe** before publishing JSON (see memo).  
-- Optional: **embedding clustering** on use-case text + human cluster naming, calibrated against the gold set.
+- Gold-set labeling and measured theme quality (F1 or equivalent).
+- Explicit vendor-vs-customer channels in the extract, not only post-hoc share.
+- Extractor changes: speaker-filtered demand pass, quote-level dedupe, mutually exclusive safety/nonsafety constraints.
+- Optional: embeddings + semi-supervised naming, calibrated on the gold set.

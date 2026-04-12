@@ -6,6 +6,7 @@ summaries + figures to outputs/.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -276,29 +277,41 @@ def compute_trust_score(
     flag_hedged_quote: bool,
 ) -> float:
     """
-    Heuristic 0–1 score for how much to lean on a row as buyer pull (not a statistical model).
-    voxel_evidence_share None → customer term 0 (no usable speaker split).
+    Heuristic 0–1 score for triage only (not a model, not calibrated).
+    Intent: reward customer-attributed lines, a second corroborating snippet, and
+    non-hedged quotes—without letting evidence_count run away.
+    voxel_evidence_share None → buyer_voice 0 (no speaker attribution).
     """
-    ev = min(float(evidence_count) * 0.2, 0.4)
-    if voxel_evidence_share is None:
-        cust = 0.0
+    ec = int(evidence_count)
+    if ec < 1:
+        corroboration = 0.0
     else:
-        cust = (1.0 - float(voxel_evidence_share)) * 0.4
-    hedge_bonus = 0.0 if flag_hedged_quote else 0.2
-    return round(ev + cust + hedge_bonus, 3)
+        corroboration = min(0.35, 0.175 * min(float(ec), 2.0))
+    if voxel_evidence_share is None:
+        buyer_voice = 0.0
+    else:
+        buyer_voice = (1.0 - float(voxel_evidence_share)) * 0.45
+    quote_clarity = 0.0 if flag_hedged_quote else 0.2
+    return round(min(1.0, corroboration + buyer_voice + quote_clarity), 3)
 
 
 def add_trust_scores(df: pd.DataFrame) -> pd.DataFrame:
-    """Same formula as compute_trust_score, vectorized; NaN share → customer term 0."""
+    """Same formula as compute_trust_score, vectorized; NaN share → buyer_voice 0."""
+    ec = df["evidence_count"].astype(float).to_numpy()
+    corroboration = np.where(
+        ec < 1,
+        0.0,
+        np.minimum(0.35, 0.175 * np.minimum(ec, 2.0)),
+    )
     share = df["voxel_evidence_share"]
-    ev_part = np.minimum(df["evidence_count"].astype(float).to_numpy() * 0.2, 0.4)
-    cust_part = np.where(
+    buyer_voice = np.where(
         share.isna().to_numpy(),
         0.0,
-        (1.0 - share.astype(float).to_numpy()) * 0.4,
+        (1.0 - share.astype(float).to_numpy()) * 0.45,
     )
-    hedge_part = np.where(df["flag_hedged_quote"].to_numpy(), 0.0, 0.2)
-    df["trust_score"] = np.round(ev_part + cust_part + hedge_part, 3)
+    quote_clarity = np.where(df["flag_hedged_quote"].to_numpy(), 0.0, 0.2)
+    raw = corroboration + buyer_voice + quote_clarity
+    df["trust_score"] = np.round(np.minimum(raw, 1.0), 3)
     return df
 
 
@@ -332,7 +345,6 @@ def cross_bucket_quote_duplicates(df: pd.DataFrame) -> pd.DataFrame:
 
 def same_call_label_dup_across_buckets(df: pd.DataFrame) -> pd.Series:
     def dup_row(call_df: pd.DataFrame) -> bool:
-        ls = call_df["label_norm"].tolist()
         s = set(call_df.loc[call_df["bucket"] == "safety", "label_norm"])
         n = set(call_df.loc[call_df["bucket"] == "nonsafety", "label_norm"])
         return bool(s & n)
@@ -414,13 +426,16 @@ def plot_bar(series: pd.Series, title: str, fname: str, rotate: bool = True) -> 
     fig_h = max(4.0, 0.38 * len(series))
     _, ax = plt.subplots(figsize=(10, fig_h))
     s = series.sort_values(ascending=True)
-    s.plot(kind="barh", ax=ax, color="#1a5278", edgecolor="none", linewidth=0)
-    ax.set_title(title, pad=12)
+    n = len(s)
+    cmap = plt.get_cmap("Blues")
+    colors = cmap(np.linspace(0.35, 0.82, max(n, 1)))
+    s.plot(kind="barh", ax=ax, color=colors, edgecolor="#dfe6ee", linewidth=0.5)
+    ax.set_title(title, pad=12, color="#1c2833")
     ax.grid(axis="x", alpha=0.35)
     ax.set_axisbelow(True)
-    ax.spines["left"].set_color("#c8d6e5")
-    ax.spines["bottom"].set_color("#c8d6e5")
-    ax.tick_params(colors="#2f3640")
+    ax.spines["left"].set_color("#aeb6bf")
+    ax.spines["bottom"].set_color("#aeb6bf")
+    ax.tick_params(colors="#2c3e50")
     plt.tight_layout()
     plt.savefig(OUT / fname, dpi=150, bbox_inches="tight")
     plt.close()
@@ -490,7 +505,22 @@ def all_calls_coverage(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def main() -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Build long-table CSVs and figures from call JSON.")
+    p.add_argument(
+        "--list-dup-calls",
+        type=int,
+        nargs="?",
+        const=50,
+        metavar="N",
+        default=None,
+        help="Print up to N call_ids with cross-bucket duplicate quotes (default 50 if flag given).",
+    )
+    return p.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
     df = load_records()
     df = add_quality_flags(df)
 
@@ -576,6 +606,18 @@ def main() -> None:
     n_disk = len(list(DATA_DIR.glob("*.json")))
     print("json_files", n_disk, "calls_with_rows", df["call_id"].nunique(), "rows", len(df))
     print("nonsafety themes (distinct calls):\n", theme_calls.head(12))
+
+    if args.list_dup_calls is not None:
+        dup_tab = cross_bucket_quote_duplicates(df)
+        dup_ids = sorted(
+            dup_tab.loc[dup_tab["has_cross_bucket_dup"], "call_id"].astype(str).tolist()
+        )
+        n_show = min(args.list_dup_calls, len(dup_ids))
+        print(
+            f"\ncross_bucket_dup_calls: {len(dup_ids)} total, printing {n_show} call_id(s):"
+        )
+        for cid in dup_ids[:n_show]:
+            print(cid)
 
 
 if __name__ == "__main__":
