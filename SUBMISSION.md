@@ -9,7 +9,7 @@
 | `[requirements.txt](requirements.txt)`               | `pandas`, `matplotlib`, `scikit-learn`, `numpy`                                                               |
 | `[outputs/](outputs/)`                               | Tables, PNGs, `theme_tfidf_top_terms.csv`, `trust_score_summary.csv`, `use_cases_long.csv` with `trust_score` |
 | `[ANALYSIS_MEMO.md](ANALYSIS_MEMO.md)`               | Memo                                                                                                          |
-
+| `[takehome_analysis.ipynb](takehome_analysis.ipynb)` |                                                                                                               |
 
 
 ## Reproduce
