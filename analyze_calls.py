@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""
+Load anonymized Voxel call extractions, build a long-table dataset, assign themes,
+flag extraction-quality issues, and write CSV summaries + figures to outputs/.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+_MPL = ROOT / ".mplconfig"
+_MPL.mkdir(exist_ok=True)
+os.environ.setdefault("MPLCONFIGDIR", str(_MPL))
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+DATA_DIR = ROOT / "safety-nonsafety"
+OUT = ROOT / "outputs"
+OUT.mkdir(exist_ok=True)
+
+
+def norm_ws(s: str) -> str:
+    return re.sub(r"\s+", " ", (s or "").strip())
+
+
+def norm_quote(q: str) -> str:
+    return norm_ws(q).lower()
+
+
+def speaker_is_voxel(speaker: str) -> bool:
+    s = (speaker or "").lower()
+    return "voxel" in s or "@voxel" in s
+
+
+def load_records() -> pd.DataFrame:
+    rows: list[dict] = []
+    for path in sorted(DATA_DIR.glob("*.json")):
+        call_id = path.stem
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        ex = raw.get("extraction") or {}
+        meta_title = raw.get("meeting_title")
+        start_time = raw.get("start_time")
+        for bucket, key in (
+            ("safety", "safety_use_cases"),
+            ("nonsafety", "nonsafety_use_cases"),
+        ):
+            for idx, uc in enumerate(ex.get(key) or []):
+                label = uc.get("label") or ""
+                description = uc.get("description") or ""
+                ev = uc.get("evidence") or []
+                quotes = [norm_ws(e.get("quote") or "") for e in ev]
+                speakers = [e.get("speaker") or "" for e in ev]
+                q_norms = [norm_quote(q) for q in quotes if q]
+                text_blob = norm_ws(f"{label} {description} {' '.join(quotes)}").lower()
+                rows.append(
+                    {
+                        "call_id": call_id,
+                        "meeting_title": meta_title,
+                        "start_time": start_time,
+                        "bucket": bucket,
+                        "use_case_index": idx,
+                        "label": label,
+                        "label_norm": norm_ws(label.lower()),
+                        "description": description,
+                        "evidence_count": len(ev),
+                        "evidence_text": " | ".join(quotes),
+                        "all_quotes_norm": " || ".join(q_norms),
+                        "text_blob": text_blob,
+                        "voxel_evidence_share": (
+                            sum(1 for sp in speakers if speaker_is_voxel(sp)) / len(speakers)
+                            if speakers
+                            else None
+                        ),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def assign_theme(text_blob: str) -> str:
+    """Single theme per row; first matching rule wins (specific before broad)."""
+    t = text_blob.lower()
+    # Outliers / clearly non-warehouse
+    if any(
+        k in t
+        for k in [
+            "customs",
+            "conversational ai overlay",
+            "iot devices for the general supply chain",
+            "merchandising",
+            "end-cap",
+            "fabric cutting",
+            "chipotle",
+            "food hygiene",
+            "hair net",
+            "beard net",
+        ]
+    ):
+        return "retail_food_customs_adjacent"
+    if "facial recognition" in t or "identify individuals" in t or "identity resolution" in t:
+        return "privacy_identity_sensitive"
+    if any(
+        k in t
+        for k in [
+            "open door duration",
+            "door duration",
+            "dock door",
+            "dock plates",
+            "loading dock",
+            "dry dock",
+        ]
+    ):
+        return "dock_door_loading_ops"
+    if any(
+        k in t
+        for k in [
+            "parking duration",
+            "no-parking",
+            "no‑parking",
+            "charger parking",
+            "fork truck idle",
+            "pit parking",
+            "aisle flow",
+        ]
+    ):
+        return "pit_parking_flow_idle"
+    if any(
+        k in t
+        for k in [
+            "api",
+            "data export",
+            "export operational data",
+            "external bi",
+            "ehs systems",
+            "integration",
+            "workflow tool",
+            "deep link",
+            "email",
+        ]
+    ):
+        return "integrations_data_export"
+    if any(
+        k in t
+        for k in [
+            "investigation",
+            "timestamp",
+            "exoneration",
+            "crash",
+            "incident investigations",
+        ]
+    ):
+        return "investigations_evidence_timestamps"
+    if any(
+        k in t
+        for k in [
+            "executive",
+            "shareholder",
+            "quarterly",
+            "weekly trend",
+            "corporate view",
+            "year-over-year",
+            "trend reporting",
+            "reporting",
+        ]
+    ):
+        return "reporting_executive_stakeholders"
+    if any(
+        k in t
+        for k in [
+            "heatmap",
+            "heat map",
+            "boards",
+            "dashboard",
+            "analytics",
+            "benchmarking",
+            "cross-site",
+            "cross‑site",
+            "usage analytics",
+        ]
+    ):
+        return "analytics_dashboards_benchmarks"
+    if any(
+        k in t
+        for k in [
+            "false positive",
+            "alert volume",
+            "noise reduction",
+            "re-scope",
+            "rescoping",
+            "selective use case",
+            "precision",
+            "threshold",
+        ]
+    ):
+        return "alert_tuning_scoping_fidelity"
+    if any(
+        k in t
+        for k in [
+            "actions",
+            "coaching",
+            "accountability",
+            "training",
+            "gamif",
+            "supervisor",
+            "adoption",
+            "engagement",
+        ]
+    ):
+        return "actions_coaching_adoption"
+    if any(
+        k in t
+        for k in [
+            "shrink",
+            "property damage",
+            "repair cost",
+            "workers comp",
+            "worker's comp",
+            "workers’ comp",
+            "premium",
+            "claims",
+        ]
+    ):
+        return "cost_risk_financial_proof"
+    if any(k in t for k in ["sensitive-inventory", "security", "after-hours", "area control"]):
+        return "inventory_security_loss"
+    if any(
+        k in t
+        for k in [
+            "productivity",
+            "pallet stack",
+            "throughput",
+            "congestion",
+            "wearable",
+            "operational productivity",
+        ]
+    ):
+        return "throughput_layout_productivity"
+    if "obstruction" in t and "federal" in t:
+        return "regulatory_compliance_positioning"
+    if "machine shutdown" in t and "operations" in t:
+        return "operational_shutdown_controls"
+    return "other_or_mixed"
+
+
+def cross_bucket_quote_duplicates(df: pd.DataFrame) -> pd.DataFrame:
+    """Per call_id: quotes appearing in both buckets (normalized)."""
+    per_call: list[dict] = []
+    for call_id, g in df.groupby("call_id"):
+        by_q: dict[str, set[str]] = {}
+        for _, r in g.iterrows():
+            b = r["bucket"]
+            if not r["all_quotes_norm"]:
+                continue
+            for q in str(r["all_quotes_norm"]).split(" || "):
+                if not q:
+                    continue
+                by_q.setdefault(q, set()).add(b)
+        dup_q = [q for q, buckets in by_q.items() if buckets == {"safety", "nonsafety"}]
+        per_call.append(
+            {
+                "call_id": call_id,
+                "cross_bucket_dup_quote_count": len(dup_q),
+                "has_cross_bucket_dup": bool(dup_q),
+            }
+        )
+    return pd.DataFrame(per_call)
+
+
+def same_call_label_dup_across_buckets(df: pd.DataFrame) -> pd.Series:
+    def dup_row(call_df: pd.DataFrame) -> bool:
+        ls = call_df["label_norm"].tolist()
+        s = set(call_df.loc[call_df["bucket"] == "safety", "label_norm"])
+        n = set(call_df.loc[call_df["bucket"] == "nonsafety", "label_norm"])
+        return bool(s & n)
+
+    return df.groupby("call_id").apply(dup_row)
+
+
+def add_quality_flags(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+    df["theme"] = df["text_blob"].map(assign_theme)
+
+    df["flag_no_evidence"] = df["evidence_count"] == 0
+    df["flag_single_short_quote"] = df["evidence_text"].map(
+        lambda s: len(s) > 0 and len(s) < 35
+    )
+    df["flag_voxel_only_evidence"] = df["voxel_evidence_share"].fillna(0) >= 1.0
+    df["flag_hedged_quote"] = df["evidence_text"].str.lower().str.contains(
+        r"\b(?:maybe|i think|not sure|sort of|kind of|might be|could be)\b",
+        regex=True,
+        na=False,
+    )
+
+    dup_calls = cross_bucket_quote_duplicates(df).set_index("call_id")
+    df["call_has_cross_bucket_quote_dup"] = df["call_id"].map(
+        dup_calls["has_cross_bucket_dup"]
+    ).fillna(False)
+    label_dups = same_call_label_dup_across_buckets(df)
+    df["call_has_duplicate_label_across_buckets"] = df["call_id"].map(label_dups).fillna(False)
+
+    df["flag_same_label_both_buckets_this_call"] = False
+    for _call_id, g in df.groupby("call_id"):
+        s_labels = set(g.loc[g["bucket"] == "safety", "label_norm"])
+        n_labels = set(g.loc[g["bucket"] == "nonsafety", "label_norm"])
+        overlap = s_labels & n_labels
+        if not overlap:
+            continue
+        hit = g["label_norm"].isin(overlap)
+        df.loc[g.index[hit], "flag_same_label_both_buckets_this_call"] = True
+
+    return df
+
+
+def plot_bar(series: pd.Series, title: str, fname: str, rotate: bool = True) -> None:
+    plt.figure(figsize=(10, max(4, 0.35 * len(series))))
+    series.sort_values(ascending=True).plot(kind="barh", color="#2c5282")
+    plt.title(title)
+    plt.tight_layout()
+    plt.savefig(OUT / fname, dpi=150)
+    plt.close()
+
+
+def all_calls_coverage(df: pd.DataFrame) -> pd.DataFrame:
+    """Include calls with zero extracted use cases (present on disk but absent from long table)."""
+    on_disk = sorted(p.stem for p in DATA_DIR.glob("*.json"))
+    seen = set(df["call_id"].unique())
+    rows = []
+    for cid in on_disk:
+        rows.append(
+            {
+                "call_id": cid,
+                "in_long_table": cid in seen,
+                "safety_n": int(
+                    df.loc[(df["call_id"] == cid) & (df["bucket"] == "safety")].shape[0]
+                ),
+                "nonsafety_n": int(
+                    df.loc[(df["call_id"] == cid) & (df["bucket"] == "nonsafety")].shape[0]
+                ),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def main() -> None:
+    df = load_records()
+    df = add_quality_flags(df)
+
+    df.to_csv(OUT / "use_cases_long.csv", index=False)
+    all_calls_coverage(df).to_csv(OUT / "all_calls_coverage.csv", index=False)
+
+    summary_calls = (
+        df.groupby("call_id")
+        .agg(
+            safety_n=("bucket", lambda s: (s == "safety").sum()),
+            nonsafety_n=("bucket", lambda s: (s == "nonsafety").sum()),
+            total_n=("bucket", "size"),
+        )
+        .reset_index()
+    )
+    summary_calls.to_csv(OUT / "per_call_counts.csv", index=False)
+
+    # Theme stats (nonsafety primary)
+    ns = df[df["bucket"] == "nonsafety"]
+    theme_counts = ns["theme"].value_counts()
+    theme_counts.to_csv(OUT / "nonsafety_theme_counts.csv", header=["count"])
+
+    theme_calls = (
+        ns.groupby("theme")["call_id"].nunique().sort_values(ascending=False)
+    )
+    theme_calls.to_csv(OUT / "nonsafety_theme_distinct_calls.csv", header=["distinct_calls"])
+
+    # Quality incidence (row-level)
+    flags = {
+        "no_evidence": df["flag_no_evidence"].mean(),
+        "single_short_quote_under_35chars": df["flag_single_short_quote"].mean(),
+        "voxel_only_evidence": df["flag_voxel_only_evidence"].mean(),
+        "hedged_quote": df["flag_hedged_quote"].mean(),
+        "same_label_both_buckets_this_row": df["flag_same_label_both_buckets_this_call"].mean(),
+    }
+    pd.Series(flags).to_csv(OUT / "quality_flag_rates.csv", header=["rate"])
+
+    call_dup_rate = df.groupby("call_id")["call_has_cross_bucket_quote_dup"].first().mean()
+    call_label_dup_rate = (
+        df.groupby("call_id")["call_has_duplicate_label_across_buckets"].first().mean()
+    )
+    pd.Series(
+        {
+            "calls_with_cross_bucket_duplicate_quote": call_dup_rate,
+            "calls_with_duplicate_label_across_buckets": call_label_dup_rate,
+        }
+    ).to_csv(OUT / "call_level_dup_rates.csv", header=["rate"])
+
+    # Figures for memo
+    plot_bar(theme_counts, "Nonsafety use cases by theme", "fig_nonsafety_theme_counts.png")
+    plot_bar(
+        df.groupby("call_id").size().value_counts().sort_index(),
+        "Distribution: total extracted use cases per call",
+        "fig_use_cases_per_call_dist.png",
+        rotate=False,
+    )
+    plot_bar(
+        pd.Series(flags) * 100,
+        "Row-level quality flags (% of all extracted use cases)",
+        "fig_quality_flags_pct.png",
+    )
+
+    # Console summary for quick sanity check
+    n_disk = len(list(DATA_DIR.glob("*.json")))
+    print("json_files", n_disk, "calls_with_rows", df["call_id"].nunique(), "rows", len(df))
+    print("nonsafety themes (distinct calls):\n", theme_calls.head(12))
+
+
+if __name__ == "__main__":
+    main()
