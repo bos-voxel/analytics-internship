@@ -2,13 +2,15 @@
 
 ## What ships
 
-| Artifact | Role |
-|----------|------|
-| [`analyze_calls.py`](analyze_calls.py) | JSON → long CSV → `THEME_RULES` → flags → trust heuristic → TF-IDF audit → CSVs + figures |
-| [`requirements.txt`](requirements.txt) | `pandas`, `matplotlib`, `scikit-learn`, `numpy` |
-| [`outputs/`](outputs/) | Tables, PNGs, `theme_tfidf_top_terms.csv`, `trust_score_summary.csv`, `use_cases_long.csv` with `trust_score` |
-| [`ANALYSIS_MEMO.md`](ANALYSIS_MEMO.md) | Memo |
-| [`takehome_analysis.ipynb`](takehome_analysis.ipynb) | Notebook + short notes |
+
+| Artifact                                             | Role                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `[analyze_calls.py](analyze_calls.py)`               | JSON → long CSV → `THEME_RULES` → flags → trust heuristic → TF-IDF audit → CSVs + figures                     |
+| `[requirements.txt](requirements.txt)`               | `pandas`, `matplotlib`, `scikit-learn`, `numpy`                                                               |
+| `[outputs/](outputs/)`                               | Tables, PNGs, `theme_tfidf_top_terms.csv`, `trust_score_summary.csv`, `use_cases_long.csv` with `trust_score` |
+| `[ANALYSIS_MEMO.md](ANALYSIS_MEMO.md)`               | Memo                                                                                                          |
+
+
 
 ## Reproduce
 
@@ -29,7 +31,7 @@ Matplotlib writes under repo-local `.mplconfig/` (see top of `analyze_calls.py`)
 
 - **Themes:** `THEME_RULES` in `analyze_calls.py`—ordered keywords, first match wins; two rules need all keywords. Not clustering. Labels are almost all unique strings.
 - **TF-IDF:** Nonsafety only, `label + description`, no quotes → `outputs/theme_tfidf_top_terms.csv`. Audit only.
-- **Cross-bucket dup:** Per `call_id`, split `all_quotes_norm` on ` || `. Flag if one normalized quote sits on ≥1 safety row and ≥1 nonsafety row. Rates: `outputs/call_level_dup_rates.csv`.
+- **Cross-bucket dup:** Per `call_id`, split `all_quotes_norm` on `||`. Flag if one normalized quote sits on ≥1 safety row and ≥1 nonsafety row. Rates: `outputs/call_level_dup_rates.csv`.
 - **Internal speakers:** `speaker_is_voxel()` if `speaker` has `voxelai.com` or `@voxelai` (lowercased).
 - **Trust:** 0–1 rubric, not a model. Memo order does **not** get recomputed on a filtered subset.
 
@@ -76,3 +78,4 @@ Trust weights are a **stub**—I did not fit them to data. The memo hangs on **f
 - Vendor vs customer fields in the extract, not only post-hoc share.
 - Pipeline: speaker-filtered demand pass, quote dedupe, tighter safety/nonsafety rules.
 - Maybe embeddings + human cluster names, checked on the gold set.
+
