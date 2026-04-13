@@ -10,7 +10,7 @@
 
 99 call JSONs, 92 with extracted use cases (7 empty). 702 total extracted rows: 471 safety, 231 nonsafety. Calls span Jan 2022 to Dec 2024.
 
-The extraction pipeline produces labels, descriptions, and evidence quotes with speaker attribution. I used that speaker field — specifically the email domain — to separate **customer voice** (`@[company].com`) from **Voxel voice** (`@voxelai.com`). This turns out to be the most important filter in the entire analysis: **only 55.7% of use-case rows have any customer speaker in the evidence.** The other 242 rows are Voxel reps talking — demos, pitches, training walkthroughs. Counting those as "customer demand" would be a mistake.
+The extraction pipeline produces labels, descriptions, and evidence quotes with speaker attribution. I used the speaker field and the specific email domain to separate the **customer voice** (`@[company].com`) from **Voxel voice** (`@voxelai.com`). This turns out to be the most important filter in the entire analysis: **only 55.7% of use-case rows have any customer speaker in the evidence.** The remaining 242 rows consist of Voxel reps providing demos, pitches, or training walkthroughs. It would be a mistake to count those instances as actual customer demand.
 
 ---
 
@@ -30,7 +30,7 @@ There are five issues worth knowing about, roughly in order of impact:
 
 **Bottom line:** The extraction is good enough for thematic scanning — you can identify *what topics come up*. But raw row counts are unreliable as a measure of customer demand. Filtering for customer-voiced evidence and deduplicating across buckets are table-stakes corrections before drawing conclusions.
 
-<img src="edited_graph.png" alt="How much to trust the extraction" width="700" />
+<img src="customer_voicerate.png" alt="How much to trust the extraction" width="700" />
 
 ---
 
