@@ -1,0 +1,19 @@
+bucket,normalized_category,use_case_count
+nonsafety_use_cases,asset/equipment/property damage,19
+nonsafety_use_cases,door/dock/yard operations,26
+nonsafety_use_cases,insurance/compliance/claims,10
+nonsafety_use_cases,productivity/throughput,10
+nonsafety_use_cases,reporting/analytics/visibility,74
+nonsafety_use_cases,safety-adjacent/misclassified,6
+nonsafety_use_cases,security/loss prevention,13
+nonsafety_use_cases,unclear/needs review,31
+nonsafety_use_cases,workflow/action management,42
+safety_use_cases,asset/equipment/property damage,22
+safety_use_cases,core safety detection,263
+safety_use_cases,door/dock/yard operations,27
+safety_use_cases,insurance/compliance/claims,19
+safety_use_cases,productivity/throughput,5
+safety_use_cases,reporting/analytics/visibility,57
+safety_use_cases,security/loss prevention,6
+safety_use_cases,unclear/needs review,11
+safety_use_cases,workflow/action management,61
