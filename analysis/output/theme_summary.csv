@@ -1,0 +1,21 @@
+bucket,normalized_family,normalized_theme,mention_count,distinct_calls,distinct_customer_voiced_calls,mentions_with_customer_quotes,voxel_only_mentions,overlap_mentions,thin_evidence_mentions,trust_gated_mentions,trust_gated_distinct_calls
+nonsafety,Workflow / reporting / adoption,Reporting / exports / rollups,49,35,19,20,18,8,8,16,15
+nonsafety,Admin / commercial / implementation noise,Commercial / deployment / implementation,37,19,13,27,9,2,0,0,0
+nonsafety,Operations flow / efficiency,Flow / dwell / congestion / productivity,32,22,10,16,12,1,8,14,8
+nonsafety,Asset / product / facility protection,Security / shrink / liability / investigations,31,23,9,10,15,4,7,7,6
+nonsafety,Misc. adjacent,Misc. adjacent,27,24,16,18,6,7,8,10,10
+nonsafety,Workflow / reporting / adoption,Actions / accountability workflow,26,21,13,14,7,5,0,9,9
+nonsafety,Asset / product / facility protection,Product quality / food compliance,11,11,5,5,5,1,2,4,4
+nonsafety,Workflow / reporting / adoption,Boards / role-based views,9,9,9,9,0,0,0,9,9
+nonsafety,Workflow / reporting / adoption,Adoption / training / change management,5,5,3,3,1,0,0,3,3
+nonsafety,Admin / commercial / implementation noise,Speculative / unrelated asks,4,3,1,2,1,0,1,0,0
+safety,Misc. adjacent,Misc. adjacent,279,79,61,156,96,8,50,135,59
+safety,Workflow / reporting / adoption,Reporting / exports / rollups,56,39,22,27,21,8,5,24,20
+safety,Workflow / reporting / adoption,Actions / accountability workflow,39,31,19,20,16,5,3,15,14
+safety,Asset / product / facility protection,Security / shrink / liability / investigations,27,23,13,14,8,3,3,12,12
+safety,Admin / commercial / implementation noise,Commercial / deployment / implementation,23,19,16,20,3,1,3,0,0
+safety,Operations flow / efficiency,Flow / dwell / congestion / productivity,21,17,11,13,6,2,3,11,9
+safety,Workflow / reporting / adoption,Adoption / training / change management,15,14,8,8,4,0,2,8,8
+safety,Asset / product / facility protection,Product quality / food compliance,5,5,5,5,0,1,1,3,3
+safety,Workflow / reporting / adoption,Boards / role-based views,5,5,4,4,1,0,0,4,4
+safety,Admin / commercial / implementation noise,Speculative / unrelated asks,1,1,0,0,1,0,0,0,0

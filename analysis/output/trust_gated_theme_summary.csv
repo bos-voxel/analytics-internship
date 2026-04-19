@@ -1,0 +1,11 @@
+bucket,normalized_family,normalized_theme,mention_count,distinct_calls,distinct_customer_voiced_calls,mentions_with_customer_quotes,voxel_only_mentions,overlap_mentions,thin_evidence_mentions,trust_gated_mentions,trust_gated_distinct_calls
+nonsafety,Workflow / reporting / adoption,Reporting / exports / rollups,49,35,19,20,18,8,8,16,15
+nonsafety,Misc. adjacent,Misc. adjacent,27,24,16,18,6,7,8,10,10
+nonsafety,Workflow / reporting / adoption,Actions / accountability workflow,26,21,13,14,7,5,0,9,9
+nonsafety,Workflow / reporting / adoption,Boards / role-based views,9,9,9,9,0,0,0,9,9
+nonsafety,Operations flow / efficiency,Flow / dwell / congestion / productivity,32,22,10,16,12,1,8,14,8
+nonsafety,Asset / product / facility protection,Security / shrink / liability / investigations,31,23,9,10,15,4,7,7,6
+nonsafety,Asset / product / facility protection,Product quality / food compliance,11,11,5,5,5,1,2,4,4
+nonsafety,Workflow / reporting / adoption,Adoption / training / change management,5,5,3,3,1,0,0,3,3
+nonsafety,Admin / commercial / implementation noise,Commercial / deployment / implementation,37,19,13,27,9,2,0,0,0
+nonsafety,Admin / commercial / implementation noise,Speculative / unrelated asks,4,3,1,2,1,0,1,0,0
